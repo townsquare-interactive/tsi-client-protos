@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    .tooltip {
+        --caret-size: 5px;
+        min-width: 100px;
+
+        @apply tw-bg-slate-800 dark:tw-bg-slate-200 tw-text-white dark:tw-text-slate-900 tw-rounded-sm tw-p-2 tw-pointer-events-none tw-absolute tw-transition-all tw-text-xs tw-font-medium tw-z-10;
+    }
+
+    .tooltip::before {
+        content: '';
+        position: absolute;
+        display: block;
+        width: 0;
+        border: var(--caret-size) solid transparent;
+    }
+
+    .tooltip-right::before {
+        top: 50%;
+        left: 0;
+        border-left: 0;
+        transform: translate(-100%, -50%);
+        @apply tw-border-r-slate-800 dark:tw-border-r-slate-200;
+    }
+
+    .tooltip-left::before {
+        top: 50%;
+        right: 0;
+        border-right: 0;
+        transform: translate(100%, -50%);
+        @apply tw-border-l-slate-800 dark:tw-border-l-slate-200;
+    }
+
+    .tooltip .row {
+        @apply tw-flex tw-justify-between tw-gap-x-2;
+    }
+}

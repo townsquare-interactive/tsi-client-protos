@@ -1,0 +1,42 @@
+#tooltip {
+    @apply tw-py-1
+    tw-px-2
+    tw-text-2xs
+    tw-text-white
+    tw-bg-base-600
+    tw-rounded-[3px];
+}
+
+#arrow,
+#arrow::before {
+    @apply tw-w-2
+    tw-h-2
+    tw-visible
+    tw-absolute
+    tw-rotate-45
+    tw-bg-inherit
+    tw-content-[''];
+}
+
+#arrow {
+    @apply tw-w-2
+  tw-h-2
+  tw-absolute
+  tw-invisible;
+}
+
+#tooltip[data-popper-placement^='top'] > #arrow {
+    @apply -tw-bottom-1;
+}
+
+#tooltip[data-popper-placement^='bottom'] > #arrow {
+    @apply -tw-top-1;
+}
+
+#tooltip[data-popper-placement^='left'] > #arrow {
+    @apply -tw-right-1;
+}
+
+#tooltip[data-popper-placement^='right'] > #arrow {
+    @apply -tw-left-1;
+}

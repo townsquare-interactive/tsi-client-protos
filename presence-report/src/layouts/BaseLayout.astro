@@ -1,0 +1,248 @@
+---
+import '@/styles/global.css'
+
+import Logo from '@/ui/BaseLayout/components/Logo'
+import AppIcon from '@/svgs/appIcon'
+import validateRequiredParams from '@/helpers/validateRequiredParams'
+import TopBar from '@/components/TopBar'
+import clsx from 'clsx'
+
+import getApiUrl from '@/helpers/getApiUrl'
+import { fetchData } from '@/hooks/useApiQuery'
+import type { ApiData, ApiResponseMeta } from '@/types/api'
+import type { Features } from '@/stores/features'
+import type { ServiceKeys } from '@/stores/serviceKeys'
+import parseServiceKeys from '@/ui/BaseLayout/helpers/parseServiceKeys'
+import GeneralError from '@/components/GeneralError'
+import { FilterName } from '@/helpers/filters/types'
+import { defaultFilterState } from '@/helpers/filters/parseFilters'
+import Header from '@/ui/BaseLayout/components/Header'
+import { defaultGlobalConfigState } from '@/stores/globalConfig'
+import { type Client } from '@/stores/client'
+import { type RootProviderProps } from '@/providers/RootProvider'
+import { GrowthBook } from '@growthbook/growthbook'
+
+type Props = {
+    pageTitle: string
+    class?: string
+}
+
+export type SlotProps = Omit<RootProviderProps, 'children'>
+
+const params = Astro.url.searchParams
+
+// Prototype: a bare URL opens the sample client
+for (const [key, value] of [['client_id', 'demo'], ['token', 'demo'], ['env', 'mock']]) {
+    if (!params.has(key)) {
+        params.append(key, value)
+    }
+}
+
+if (!params.has(FilterName.Period)) {
+    params.append(FilterName.Period, defaultFilterState[FilterName.Period])
+}
+
+const { class: className, pageTitle } = Astro.props
+const today = new Date()
+const year = today.getFullYear()
+const errors = validateRequiredParams(params)
+
+let html = ''
+let meta: ApiResponseMeta | null = null
+let client: Client | null = null
+let features = {} as Features
+let serviceKeys: ServiceKeys | null = null
+
+const growthBookFlags: string[] = ['crd-feature-flag']
+
+const config = {
+    ...defaultGlobalConfigState,
+}
+
+if (errors.length === 0) {
+    try {
+        const env = params.get('env')!
+        const apiURL = `${getApiUrl(env)}`
+        const url = `${apiURL}/reporting/overview/meta?${params}`
+        const response = (await fetchData(url)) as Pick<ApiData, 'client' | 'meta'>
+
+        if (!response) {
+            throw new Error('Empty api response')
+        }
+
+        meta = response.meta
+
+        if (meta.feature_flags) {
+            features = meta.feature_flags
+        }
+
+        if (typeof meta.has_key_phrases === 'boolean') {
+            config.hasKeyPhrases = meta.has_key_phrases
+        }
+
+        if (response.client) {
+            if (typeof response.client.finance_service_keys === 'string') {
+                serviceKeys = parseServiceKeys(response.client.finance_service_keys)
+            }
+
+            client = {
+                gpId: response.client.gp_id,
+                businessName: response.client.business_name,
+            }
+        }
+
+        if (Astro.slots.has('default')) {
+            const slotProps: SlotProps = {
+                features,
+                serviceKeys,
+                pathname: Astro.url.pathname,
+                config,
+                client,
+            }
+
+            html = await Astro.slots.render('default', [slotProps])
+        }
+    } catch (err) {
+        // TODO: Log error (for example, to Sentry)
+
+        errors.push('Unable to get meta and client info from API')
+    }
+}
+
+const gbClient = new GrowthBook({
+    apiHost: import.meta.env.GROWTHBOOK_API_HOST,
+    clientKey: import.meta.env.GROWTHBOOK_CLIENT_KEY,
+    attributes: {
+        env: params.get('env'),
+        id: params.get('client_id'),
+    },
+})
+
+const getGrowthbookBooleanFlags = async (flagKeys: string[]) => {
+    const responses = await Promise.all(
+        flagKeys.map((flagKey) => {
+            return gbClient.isOn(flagKey)
+        })
+    )
+
+    return responses
+}
+
+try {
+    // Prototype: no GrowthBook keys, so flags come from src/mock/data.ts
+    if (!import.meta.env.GROWTHBOOK_CLIENT_KEY) throw new Error('skipped')
+
+    const response = await gbClient.init()
+
+    if (response.error) {
+        throw response.error
+    }
+
+    if (response.success) {
+        const [isCrdFeatureFlagOn] = await getGrowthbookBooleanFlags(growthBookFlags)
+
+        features.enableCrdFeatureFlag = isCrdFeatureFlagOn
+    }
+} catch (err) {
+    if ((err as Error)?.message !== 'skipped') console.error('[growthbook] error initializing growthbook', err)
+}
+
+const isAgency = meta?.is_agency ?? false
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="generator" content={Astro.generator} />
+        <script is:inline src="https://kit.fontawesome.com/c5f630c2f5.js" crossorigin="anonymous"></script>
+        <title>TSI Reports Portal</title>
+    </head>
+
+    <body
+        class={clsx({
+            'agency lg:agency-desktop': isAgency,
+        })}
+    >
+        <div>
+            <div class="tw-h-[60px] xl:tw-h-[72px]"></div>
+
+            <header
+                class:list={[
+                    'tw-fixed tw-top-0 tw-left-0 tw-right-0 tw-z-50 tw-h-[60px] xl:tw-h-[72px] tw-bg-slate-900 dark:tw-bg-white tw-flex tw-justify-between tw-items-center tw-px-6',
+                ]}
+            >
+                {
+                    isAgency ? (
+                        <p class="tw-text-2xl tw-text-white dark:tw-text-slate-800">
+                            <span class="tw-font-bold">Insights</span> Dashboard
+                        </p>
+                    ) : (
+                        <div class:list={['tw-flex tw-flex-row tw-items-center tw-gap-4']}>
+                            <div
+                                class:list={[
+                                    'tw-flex tw-w-[72px] tw-h-[72px] xl:tw-w-[86px] xl:tw-h-[86px] tw-bg-cyan-100 tw-rounded-b tw-items-center tw-justify-center',
+                                ]}
+                            >
+                                <AppIcon />
+                            </div>
+
+                            <Logo className="tw-text-white dark:!tw-text-slate-900" client:only="react" />
+                        </div>
+                    )
+                }
+
+                <Header client:only="react" pathname={Astro.url.pathname} features={features} config={config} serviceKeys={serviceKeys} client={client} />
+            </header>
+        </div>
+
+        <main class:list={['tw-mx-auto tw-w-full tw-max-w-[1344px] tw-px-6 tw-flex-1', className]}>
+            {
+                errors.length ? (
+                    <div class="tw-space-y-6 tw-my-6">
+                        <GeneralError errors={errors} client:only="react" />
+                    </div>
+                ) : (
+                    <>
+                        <TopBar
+                            title={pageTitle}
+                            contactCardUrl={meta?.contact_card_url ?? null}
+                            client={{
+                                name: client?.businessName ?? null,
+                                link: meta?.display_domain ?? null,
+                            }}
+                        />
+                        <Fragment set:html={html} />
+                    </>
+                )
+            }
+        </main>
+
+        <footer
+            class={clsx(
+                'tw-px-6 tw-py-4 md:tw-py-3 tw-flex tw-flex-col tw-space-y-3 tw-items-center md:tw-space-y-0 md:tw-flex-row md:tw-justify-between md:tw-space-x-3 tw-bg-white dark:tw-bg-slate-900',
+                isAgency ? 'tw-mt-56 lg:tw-mt-96' : 'tw-mt-96'
+            )}
+        >
+            {
+                isAgency ? (
+                    <>
+                        <p class="tw-text-2xl tw-text-slate-900 dark:tw-text-white">
+                            <span class="tw-font-bold">Insights</span> Dashboard
+                        </p>
+                    </>
+                ) : (
+                    <>
+                        <div class="tw-text-slate-700 dark:tw-text-slate-300 tw-font-normal tw-text-xs tw-text-center md:tw-text-left">
+                            <p>Copyright © {year} Townsquare Interactive, all rights reserved.</p>
+                            <p>200 South College Street, Suite 400, Charlotte, NC 28202 (855) 463-5490</p>
+                        </div>
+
+                        <Logo client:only="react" />
+                    </>
+                )
+            }
+        </footer>
+    </body>
+</html>

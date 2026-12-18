@@ -1,0 +1,16 @@
+---
+import BaseLayout, { type SlotProps } from '@/layouts/BaseLayout.astro'
+import Page from '@/ui/LocalTargeting/Page'
+---
+
+<BaseLayout pageTitle="Local Targeting">
+    {
+        (props: SlotProps) => {
+            return (
+                <Fragment>
+                    <Page client:only="react" {...props} />
+                </Fragment>
+            )
+        }
+    }
+</BaseLayout>

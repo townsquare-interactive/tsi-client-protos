@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* font normal */
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('/fonts/SF-Pro-Display-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-stretch: normal;
+    font-variant: normal;
+}
+
+/* font medium */
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('/fonts/SF-Pro-Display-Medium.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+    font-stretch: normal;
+    font-variant: normal;
+}
+
+/* font semibold */
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('/fonts/SF-Pro-Display-Semibold.otf') format('opentype');
+    font-weight: 600;
+    font-style: normal;
+    font-stretch: normal;
+    font-variant: normal;
+}
+
+/* font bold */
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('/fonts/SF-Pro-Display-Bold.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    font-stretch: normal;
+    font-variant: normal;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    background:
+        url('/images/report-bkg-clouds-light.png') repeat-x center top,
+        url('/images/report-bkg-city-light.png') no-repeat center bottom -400px,
+        #c8f8ff;
+    min-height: 2000px;
+    /* Prevents horizontal scrollbars from `FullWidthContainer` component */
+    overflow-x: hidden;
+}
+
+body.agency {
+    background:
+        url('/images/report-bkg-agency.svg') no-repeat center 99% / auto 390px,
+        linear-gradient(180deg, #ffffff 0%, #e8fafd 34.5%, #ddf8fc 83%, #ffffff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    body {
+        background:
+            url('/images/report-bkg-clouds-dark.png') repeat-x center top,
+            url('/images/report-bkg-city-dark.png') no-repeat center bottom -400px,
+            #0a1635;
+    }
+
+    body.agency {
+        background:
+            url('/images/report-bkg-agency.svg') no-repeat center 100% / auto 420px,
+            linear-gradient(180deg, #0f2343, #0c1837);
+    }
+}
+
+@layer utilities {
+    /* For desktop */
+    body.agency-desktop {
+        background-position: center 110%;
+        background-size: 2560px auto;
+    }
+
+    .bg-gradient {
+        background: linear-gradient(144.98deg, #ffffff 23.93%, rgba(255, 255, 255, 0) 61.51%), rgba(255, 255, 255, 0.7);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .bg-gradient {
+            background: linear-gradient(150.07deg, #253459 23.56%, rgba(25, 38, 69, 0) 78.53%), rgba(15, 23, 42, 0.7);
+        }
+    }
+}

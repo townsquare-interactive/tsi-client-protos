@@ -1,0 +1,9 @@
+.tooltip-header-bg {
+    background-color: #b8e8f0;
+}
+
+@media (prefers-color-scheme: dark) {
+    .tooltip-header-bg {
+        background-color: #334155;
+    }
+}

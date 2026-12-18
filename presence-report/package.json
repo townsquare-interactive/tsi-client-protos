@@ -1,0 +1,59 @@
+{
+    "name": "presence-report-proto",
+    "type": "module",
+    "version": "0.0.1",
+    "scripts": {
+        "dev": "astro dev",
+        "start": "astro dev",
+        "build": "astro check && astro build",
+        "astro": "astro",
+        "test": "vitest run --silent",
+        "test:watch": "vitest",
+        "lint": "eslint --ext ts,tsx,astro src",
+        "dead-code": "knip"
+    },
+    "dependencies": {
+        "@astrojs/check": "^0.9.10",
+        "@astrojs/react": "^5.0.7",
+        "@astrojs/vercel": "^10.0.8",
+        "@growthbook/growthbook": "^1.6.2",
+        "@headlessui/react": "^1.7.19",
+        "@nanostores/react": "^0.7.3",
+        "@nanostores/router": "^0.13.0",
+        "@rehookify/datepicker": "^6.6.8",
+        "@tanstack/react-query": "^4.40.1",
+        "@tanstack/react-table": "^8.21.3",
+        "@tippyjs/react": "^4.2.6",
+        "@types/d3": "^7.4.3",
+        "@types/react": "^18.3.24",
+        "@types/react-dom": "^18.3.7",
+        "astro": "^6.4.8",
+        "autoprefixer": "^10.4.21",
+        "clsx": "^2.1.1",
+        "d3": "^7.9.0",
+        "date-fns": "^4.1.0",
+        "leaflet": "^1.9.4",
+        "nanostores": "^0.9.5",
+        "postcss": "^8.5.6",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1",
+        "react-leaflet": "^4.2.1",
+        "recharts": "^2.15.4",
+        "swiper": "^11.2.10",
+        "tailwindcss": "^3.4.18",
+        "typescript": "^5.9.2"
+    },
+    "devDependencies": {
+        "@testing-library/jest-dom": "^6.8.0",
+        "@testing-library/react": "^14.3.1",
+        "@types/leaflet": "^1.9.20",
+        "jsdom": "^26.1.0",
+        "knip": "^5.63.0",
+        "resize-observer-polyfill": "^1.5.1",
+        "vitest": "^3.2.7"
+    },
+    "engines": {
+        "node": "24.x"
+    },
+    "private": true
+}

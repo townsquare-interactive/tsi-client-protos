@@ -1,0 +1,9 @@
+-   [x] Clarify point with David about `max-width` for `body`
+-   [x] Setup and use `tw-` prefix
+-   [ ] Use `SF Pro Display` font
+-   [x] Use `Font Awesome` for `CardHeaderStats`
+-   [x] Fetch mocked/fake data for cards (will be added in another PR)
+-   [x] Support dark theme
+-   [ ] Spike how to use custom React components (like `className` in React and `class` in Astro) for Astro
+-   [ ] Setup storybook
+-   [ ] Refactor/Update structure of `components` folder

@@ -1,0 +1,76 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import Button from '@/components/Button'
+import { Section } from '@/ui/Elements/components'
+---
+
+<BaseLayout pageTitle="Elements" class:list={['tw-space-y-14']}>
+    <div class="tw-flex tw-flex-col tw-gap-y-9 tw-p-6">
+        <Section.Title>Buttons</Section.Title>
+
+        <Section.Container title="Sizes">
+            <Button href="#" size="sm">Button</Button>
+            <Button href="#">Button</Button>
+            <Button href="#" size="lg">Button</Button>
+        </Section.Container>
+
+        <Section.Container title="Variants (Enabled)" className="tw-gap-9">
+            <div>
+                <Section.Subtitle>Standart type</Section.Subtitle>
+
+                <div class="tw-flex tw-gap-3">
+                    <Button variant="primary">Primary</Button>
+                    <Button variant="secondary">Secondary</Button>
+                    <Button variant="light">Light</Button>
+                </div>
+            </div>
+
+            <div>
+                <Section.Subtitle>Ghost type</Section.Subtitle>
+
+                <div class="tw-flex tw-gap-3">
+                    <Button variant="primary" type="ghost">Primary</Button>
+                    <Button variant="secondary" type="ghost">Secondary</Button>
+                </div>
+            </div>
+        </Section.Container>
+
+        <Section.Container title="Variants (Disabled)" className="tw-gap-9">
+            <div>
+                <Section.Subtitle>Standart type</Section.Subtitle>
+
+                <div class="tw-flex tw-gap-3">
+                    <Button variant="primary" disabled>Primary</Button>
+                    <Button variant="secondary" disabled>Secondary</Button>
+                    <Button variant="light" disabled>Light</Button>
+                </div>
+            </div>
+
+            <div>
+                <Section.Subtitle>Ghost type</Section.Subtitle>
+
+                <div class="tw-flex tw-gap-3">
+                    <Button variant="primary" type="ghost" disabled>Primary</Button>
+                    <Button variant="secondary" type="ghost" disabled>Secondary</Button>
+                </div>
+            </div>
+        </Section.Container>
+
+        <Section.Container title="Prop `as`">
+            <Button variant="primary">Button (default)</Button>
+            <Button as="a" href="#">A tag</Button>
+        </Section.Container>
+
+        <Section.Container title="Different use cases">
+            <Button variant="light">
+                With Icon
+                <i class="fa-solid fa-caret-down tw-w-2.5 tw-h-6 tw-mx-1.5"></i>
+            </Button>
+
+            <Button variant="light">
+                <i class="fa-solid fa-star tw-w-3 tw-h-3 tw-mr-2"></i>
+                With Icon
+            </Button>
+        </Section.Container>
+    </div>
+</BaseLayout>
