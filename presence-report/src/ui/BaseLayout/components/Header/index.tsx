@@ -15,7 +15,8 @@ function Header() {
     // Check if we should render the header component
     const shouldRenderPageRank = checkShouldRenderPageRank(features, config)
     const shouldRenderLocalTargeting = checkShouldRenderLocalTargeting(features, serviceKeys)
-    const shouldRenderHeader = shouldRenderPageRank || shouldRenderLocalTargeting
+    // Prototype: always show the nav, since AI Report and Campaign Analytics are always there
+    const shouldRenderHeader = true || shouldRenderPageRank || shouldRenderLocalTargeting
 
     if (!shouldRenderHeader) {
         return null

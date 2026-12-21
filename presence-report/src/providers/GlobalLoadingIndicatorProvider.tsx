@@ -23,7 +23,12 @@ export default function GlobalLoadingIndicatorProvider(props: GlobalLoadingIndic
                     props.loadingIndicatorClassNames
                 )}
             >
-                <i className="fa-spin fa-solid fa-circle-nodes tw-basis-12 tw-h-12"></i>
+                {/* Prototype: standard ring spinner in place of the spinning circle-nodes icon */}
+                <span
+                    role="status"
+                    aria-label="Loading"
+                    className="tw-shrink-0 tw-w-8 tw-h-8 tw-rounded-full tw-border-4 tw-border-cyan-300 tw-border-t-cyan-700 tw-animate-spin dark:tw-border-slate-600 dark:tw-border-t-white"
+                ></span>
                 <p className="tw-text-xl">Please wait while your report is loading...</p>
             </Transition>
 

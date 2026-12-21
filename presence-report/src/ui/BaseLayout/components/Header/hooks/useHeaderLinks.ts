@@ -13,8 +13,10 @@ type HeaderLinkEntity = {
 }
 
 const HEADER_LINKS: HeaderLinkEntity[] = [
-    { label: 'Overview', href: '/', isActive: false },
-    { label: 'Keyword Analytics', href: '/page-rank', isActive: false },
+    // Prototype: AI Report is the new home page, Overview renamed to Campaign Analytics,
+    // Keyword Analytics hidden from the nav (its page still works at /page-rank)
+    { label: 'AI Report', href: '/', isActive: false },
+    { label: 'Campaign Analytics', href: '/campaign-analytics', isActive: false },
     { label: 'Local Targeting', href: '/local-targeting', isActive: false },
 ]
 

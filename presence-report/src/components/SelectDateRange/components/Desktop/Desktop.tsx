@@ -42,7 +42,7 @@ export default function DateRangeDesktop() {
         <>
             <div className="tw-flex tw-space-x-3">
                 {dateRangeEntities.map((entity) => {
-                    const href = getPagePath('/', {
+                    const href = getPagePath('/campaign-analytics', { // Prototype: Overview moved here
                         [FilterName.Period]: entity.value,
                     })
                     const isActive = appliedFilters[FilterName.Period] === entity.value
