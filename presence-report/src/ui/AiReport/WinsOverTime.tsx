@@ -66,7 +66,7 @@ export default function WinsOverTime({ report, title, tooltip }: StickyHeaderPro
     return (
         <section>
             <StickyHeader title={title} tooltip={tooltip}>
-                {(isStuck) => <SelectDateRange periods={PERIODS} inHeader onDark={isStuck} className="-tw-mr-1.5 md:-tw-mr-[18px] md:tw-gap-3" />}
+                {(isStuck) => <SelectDateRange periods={PERIODS} inHeader onDark={isStuck} className="md:tw-gap-3" />}
             </StickyHeader>
             <Card.Container>
                 <div className="tw-space-y-6 tw-p-6">
@@ -86,7 +86,7 @@ export default function WinsOverTime({ report, title, tooltip }: StickyHeaderPro
                     </div>
 
                     {months.length > 0 ? (
-                        <div className="tw-h-64">
+                        <div className="tw-h-[170px]">
                             <ResponsiveContainer>
                                 <BarChart
                                     data={chartData}

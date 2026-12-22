@@ -59,10 +59,12 @@ export type AiReport = {
     inPlace: string[]
     history: unknown[]
     missing: string[]
+    /** Prototype: choices for the client switcher, added by our own API route. Empty when the report is the made-up sample. */
+    prototypeClients?: { key: string; label: string }[]
 }
 
 /** Anything the API returns that isn't a report: skipped month, not scheduled, errors. */
-export type AiReportNotReady = { status: 'skipped'; reason?: string } | { error: string; message?: string }
+export type AiReportNotReady = ({ status: 'skipped'; reason?: string } | { error: string; message?: string }) & Pick<AiReport, 'prototypeClients'>
 
 export const aiEngineNames: Record<AiEngineKey, string> = {
     chatgpt: 'ChatGPT',

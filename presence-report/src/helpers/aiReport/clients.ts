@@ -1,4 +1,4 @@
-// Prototype: the real clients Brett suggested building with. Picked with ?client_id=<key> (it carries across pages).
+// Prototype: server-side only, so real names stay out of the browser code. The real clients Brett suggested building with. Picked with ?client_id=<key> (it carries across pages).
 export type AiReportClient = { key: string; label: string; falconId: string; sendDate: string }
 
 export const aiReportClients: AiReportClient[] = [

@@ -8,6 +8,7 @@ import MainStats from '@/components/MainStats'
 import SelectDateRange from '@/components/SelectDateRange'
 import ActivityLog, { getActivity } from './ActivityLog'
 import InPlace from './InPlace'
+import ScreenshotModal from './ScreenshotModal'
 import WinsOverTime from './WinsOverTime'
 import QuestionsHeader, { type ServiceFilter } from './QuestionsHeader'
 import { getMonthlyWins, getQuestionsForMonth } from '@/helpers/aiReport/monthlyWins'
@@ -15,8 +16,7 @@ import FooterItem from '@/ui/Home/components/BusinessManagementCard/FooterItem'
 import GlobalLoadingIndicatorProvider from '@/providers/GlobalLoadingIndicatorProvider'
 import { withRootProvider } from '@/providers/RootProvider'
 import clsx from 'clsx'
-import { aiEngineNames, type AiAnswer, type AiQuestion, type AiReport, type AiReportNotReady, type AiWin } from '@/types/aiReport'
-import { aiReportClients, resolveAiReportClient } from '@/helpers/aiReport/clients'
+import { aiEngineNames, type AiAnswer, type AiEngineKey, type AiQuestion, type AiReport, type AiReportNotReady, type AiWin } from '@/types/aiReport'
 import { getAiAskedOn, getAiCheckedOn, getAiDisplayName, getAiMonth, getAiTown, getWinPosition } from '@/helpers/aiReport/display'
 
 /* ------------------------------------------------------------------------------------------------
@@ -130,24 +130,38 @@ function StatusPill({ tone, label }: { tone: Tone; label: string }) {
     )
 }
 
-function SeeAnswerLink({ picture, className, label = 'See the real answer' }: { picture: string | null; className?: string; label?: ReactNode }) {
+type SeeAnswerLinkProps = { picture: string | null; engine: AiEngineKey; question: string; className?: string; label?: ReactNode }
+
+/** Prototype: opens the screenshot over the report. Still a real link, so Cmd+click opens it in a new tab. */
+function SeeAnswerLink({ picture, engine, question, className, label = 'See the real answer' }: SeeAnswerLinkProps) {
+    const [isOpen, setIsOpen] = useState(false)
+
     if (!picture) {
         return null
     }
 
     return (
-        <a
-            href={picture}
-            target="_blank"
-            rel="noreferrer"
-            className={clsx(
-                'tw-inline-flex tw-items-center tw-gap-1.5 tw-text-sm tw-font-semibold tw-text-cyan-700 dark:tw-text-cyan-300 hover:tw-underline',
-                className
-            )}
-        >
-            {label}
-            <i className="fa-solid fa-arrow-up-right-from-square tw-text-xs"></i>
-        </a>
+        <>
+            <a
+                href={picture}
+                onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+                    event.preventDefault()
+                    setIsOpen(true)
+                }}
+                aria-haspopup="dialog"
+                target="_blank"
+                rel="noreferrer"
+                className={clsx(
+                    'tw-inline-flex tw-items-center tw-gap-1.5 tw-text-sm tw-font-semibold tw-text-cyan-700 dark:tw-text-cyan-300 hover:tw-underline',
+                    className
+                )}
+            >
+                {label}
+                <i className="fa-solid fa-image tw-text-xs"></i>
+            </a>
+            <ScreenshotModal isOpen={isOpen} onClose={() => setIsOpen(false)} picture={picture} engine={aiEngineNames[engine]} question={question} />
+        </>
     )
 }
 
@@ -161,7 +175,7 @@ function CheckCell({ question, answer }: { question: AiQuestion; answer: AiAnswe
                 <StatusPill tone={tone} label={label} />
             </div>
             <p className="tw-text-sm tw-text-slate-600 dark:tw-text-slate-300">{text}</p>
-            <SeeAnswerLink picture={answer.picture} className="tw-mt-auto" />
+            <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} className="tw-mt-auto" />
         </div>
     )
 }
@@ -296,7 +310,7 @@ function AnswerShot({ report, win }: { report: AiReport; win: AiWin }) {
                 </div>
 
                 <div className="tw-border-t tw-border-slate-100 dark:tw-border-slate-800 tw-px-5 tw-py-3">
-                    <SeeAnswerLink picture={win.picture} />
+                    <SeeAnswerLink picture={win.picture} engine={win.engine} question={win.question} />
                 </div>
             </div>
 
@@ -421,7 +435,9 @@ function AnswerBox({
                 >
                     <i className={clsx('fa-solid', status.tone === 'good' ? 'fa-trophy' : TONES[status.tone].icon)}></i>
                     {result ?? status.text}
-                    {linkInside && <SeeAnswerLink picture={answer.picture} className={'tw-ml-auto tw-font-semibold'} />}
+                    {linkInside && (
+                        <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} className={'tw-ml-auto tw-font-semibold'} />
+                    )}
                 </p>
                 {(answer.said || answer.answered) && (
                     <div className="tw-space-y-1.5 tw-border-t tw-pt-3 tw-border-slate-100 dark:tw-border-slate-800">
@@ -497,7 +513,7 @@ function QuestionTabsCard({ report, question }: { report: AiReport; question: Ai
                             <i className="fa-solid fa-sparkles tw-text-blue-500"></i>
                             {engine}’s answer
                         </p>
-                        <SeeAnswerLink picture={answer.picture} />
+                        <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} />
                     </div>
 
                     <AnswerBox report={report} question={question} answer={answer} />
@@ -633,7 +649,7 @@ function QuestionTopTabsCard({
                             <i className="fa-solid fa-sparkles tw-text-blue-500"></i>
                             {engine}’s answer
                         </p>
-                        <SeeAnswerLink picture={answer.picture} />
+                        <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} />
                     </div>
                 )}
                 <AnswerBox report={report} question={question} answer={answer} linkInside={isFlat} subtle={flat} />
@@ -667,7 +683,7 @@ function QuestionColumnsCard({ report, question }: { report: AiReport; question:
                                     <span className="tw-sr-only">{status.label}: </span>
                                     {aiEngineNames[answer.engine]}
                                 </p>
-                                <SeeAnswerLink picture={answer.picture} />
+                                <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} />
                             </div>
                             <AnswerBox report={report} question={question} answer={answer} />
                         </div>
@@ -744,7 +760,7 @@ function QuestionAnswersCard({ report, question, service }: { report: AiReport; 
                         <div key={answer.answerId} className="tw-flex tw-flex-col tw-gap-3 [&>*:last-child]:tw-flex-1">
                             <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
                                 <p className="tw-font-semibold tw-text-slate-900 dark:tw-text-white">{aiEngineNames[answer.engine]}</p>
-                                <SeeAnswerLink picture={answer.picture} />
+                                <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} />
                             </div>
                             <AnswerBox report={report} question={question} answer={answer} subtle />
                         </div>
@@ -811,6 +827,8 @@ function RecommendTable({ report, questions }: { report: AiReport; questions: Ai
                                         </p>
                                         <SeeAnswerLink
                                             picture={answer.picture}
+                                            engine={answer.engine}
+                                            question={question.text}
                                             className="tw-ml-auto md:tw-ml-0 md:tw-mt-1 tw-shrink-0"
                                             label={
                                                 <span>
@@ -924,12 +942,24 @@ function getClientId() {
 }
 
 function ClientSwitcher() {
-    const current = resolveAiReportClient(getClientId())
+    const { data } = useReport()
+    const clients = (data?.ok ? data.report : data?.body)?.prototypeClients
+    const current = clients?.find(({ key }) => key === getClientId()) ?? clients?.[0]
 
     const switchTo = (key: string) => {
         const params = new URLSearchParams(window.location.search)
         params.set('client_id', key)
         window.location.assign(`${window.location.pathname}?${params}`)
+    }
+
+    if (!clients) return null
+
+    if (!current) {
+        return (
+            <p className="tw-fixed tw-bottom-4 tw-left-4 tw-z-40 tw-rounded-lg tw-bg-slate-900/90 tw-px-3 tw-py-2 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-wide tw-text-cyan-300 tw-shadow-lg">
+                Prototype · Sample data
+            </p>
+        )
     }
 
     return (
@@ -940,7 +970,7 @@ function ClientSwitcher() {
                 onChange={(event) => switchTo(event.target.value)}
                 className="tw-rounded tw-bg-slate-800 tw-px-2 tw-py-1 tw-text-white tw-border tw-border-slate-700"
             >
-                {aiReportClients.map((client) => (
+                {clients.map((client) => (
                     <option key={client.key} value={client.key}>
                         {client.label}
                     </option>
@@ -975,20 +1005,25 @@ async function fetchReport(clientId: string | null): Promise<FetchResult> {
     return { ok: false, body }
 }
 
+function useReport() {
+    const clientId = getClientId()
+
+    return useQuery(['ai-report', clientId], () => fetchReport(clientId), { staleTime: Infinity })
+}
+
 /* ------------------------------------------------------------------------------------------------
  * Page
  * ---------------------------------------------------------------------------------------------- */
 
 /**
  * Prototype: two versions of the page.
- * - "explore" (/): one question card style per question, to compare
- * - "fresh" (/ai-report-v2): a clean pass with questions 1-5 all in question 3's style
+ * - "explore" (/test/ai-report): the first version, one question card style per question, to compare
+ * - "fresh" (/): the current report ("v2" in comments), a clean pass with questions 1-5 all in question 3's style
  */
 type PageVersion = 'explore' | 'fresh'
 
 function Content({ version }: { version: PageVersion }) {
-    const clientId = getClientId()
-    const { data } = useQuery(['ai-report', clientId], () => fetchReport(clientId), { staleTime: Infinity })
+    const { data } = useReport()
 
     if (!data) {
         return <div className="tw-min-h-[50vh]"></div>
@@ -1069,7 +1104,7 @@ function Content({ version }: { version: PageVersion }) {
     )
 }
 
-function Page({ version = 'explore' }: { version?: PageVersion }) {
+function Page({ version = 'fresh' }: { version?: PageVersion }) {
     return (
         <>
             <GlobalLoadingIndicatorProvider>

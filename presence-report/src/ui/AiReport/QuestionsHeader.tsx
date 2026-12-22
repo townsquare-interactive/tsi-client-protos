@@ -40,12 +40,7 @@ export default function QuestionsHeader(props: QuestionsHeaderProps) {
                 return (
                     <>
                         {/* Far right on desktop, after the tabs. Below that the tabs need a full row, so the month sits up beside the title */}
-                        <Listbox
-                            value={month.key}
-                            onChange={onMonthChange}
-                            as="div"
-                            className="tw-relative tw-ml-auto lg:tw-ml-0 -tw-mr-1.5 sm:-tw-mr-3 lg:tw-order-last"
-                        >
+                        <Listbox value={month.key} onChange={onMonthChange} as="div" className="tw-relative tw-ml-auto lg:tw-ml-0 lg:tw-order-last">
                             <Listbox.Button
                                 aria-label={`Month: ${month.longLabel}`}
                                 className={clsx(

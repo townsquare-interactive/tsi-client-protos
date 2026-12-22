@@ -2,8 +2,8 @@
 import type { AiReport } from '@/types/aiReport'
 
 /**
- * The name as the AI questions use it ("Howcroft & Son Custom Tile"), which reads better than the
- * billing name ("Howcroft & Son Custom Tile LLC"). Taken from the services question.
+ * The name as the AI questions use it ("Blue Ridge Plumbing & Heating"), which reads better than the
+ * billing name ("Blue Ridge Plumbing & Heating LLC"). Taken from the services question.
  */
 export const getAiDisplayName = (report: AiReport) => {
     const servicesQuestion = report.questions.find((question) => question.qid === 'k1')?.text ?? ''
@@ -12,7 +12,7 @@ export const getAiDisplayName = (report: AiReport) => {
     return match?.[1] ?? report.client.name
 }
 
-/** "HAMPSTEAD, NH" as "Hampstead, NH" */
+/** "ASHEVILLE, NC" as "Asheville, NC" */
 export const getAiTown = (report: AiReport) =>
     report.client.town.replace(/^(.*?)(, [A-Z]{2})?$/, (_, city: string, state = '') => city.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) + state)
 

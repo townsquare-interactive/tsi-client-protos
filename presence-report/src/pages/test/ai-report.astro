@@ -1,0 +1,17 @@
+---
+// Prototype: the first AI Report, kept for comparing question card styles. The current one is the home page (/)
+import BaseLayout, { type SlotProps } from '@/layouts/BaseLayout.astro'
+import Page from '@/ui/AiReport/Page'
+---
+
+<BaseLayout pageTitle="AI Report (first version)">
+    {
+        (props: SlotProps) => {
+            return (
+                <Fragment>
+                    <Page client:only="react" {...props} version="explore" />
+                </Fragment>
+            )
+        }
+    }
+</BaseLayout>

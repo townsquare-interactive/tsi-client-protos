@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { aiReportClients, type AiReportClient } from './clients'
+import { getSampleReport } from './sampleReport'
 
 const json = (body: string, status = 200) => new Response(body, { status, headers: { 'content-type': 'application/json' } })
 
@@ -46,13 +47,22 @@ async function fetchLiveReport(client: Pick<AiReportClient, 'falconId' | 'sendDa
     }
 }
 
+const SAMPLE_HEADER = 'x-sample-report'
+const sampleResponse = () => new Response(JSON.stringify(getSampleReport()), { headers: { 'content-type': 'application/json', [SAMPLE_HEADER]: '1' } })
+
+export const isSampleResponse = (response: Response) => response.headers.has(SAMPLE_HEADER)
+
 export async function fetchAiReport(client: Pick<AiReportClient, 'falconId' | 'sendDate'>) {
-    // AI_REPORT_SOURCE=local skips the API entirely
+    // AI_REPORT_SOURCE=sample shows the made-up client, and AI_REPORT_SOURCE=local skips the API
+    if (import.meta.env.AI_REPORT_SOURCE === 'sample') return sampleResponse()
+
     const live = import.meta.env.AI_REPORT_SOURCE === 'local' ? null : await fetchLiveReport(client)
     const local = await readLocalReport(client.falconId)
 
     if (live && live.status < 500) return live.ok && local ? json(addSaidFromLocal(await live.text(), local)) : live
     if (local) return json(local)
+    // No key at all, like on Vercel: the made-up client. With a key, a failure still shows as one.
+    if (!import.meta.env.AVA_REPORT_URL || !import.meta.env.AVA_REPORT_KEY) return sampleResponse()
 
     return live ?? json(JSON.stringify({ error: 'unavailable', message: 'The AI report API is down and there is no local copy in local-data/' }), 503)
 }
