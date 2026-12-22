@@ -21,6 +21,10 @@ import { defaultGlobalConfigState } from '@/stores/globalConfig'
 import { type Client } from '@/stores/client'
 import { type RootProviderProps } from '@/providers/RootProvider'
 import { GrowthBook } from '@growthbook/growthbook'
+import { resolveAiReportClient } from '@/helpers/aiReport/clients'
+import { fetchAiReport } from '@/helpers/aiReport/fetchAiReport'
+import { getAiDisplayName, getAiDomain } from '@/helpers/aiReport/display'
+import type { AiReport } from '@/types/aiReport'
 
 type Props = {
     pageTitle: string
@@ -89,6 +93,19 @@ if (errors.length === 0) {
                 gpId: response.client.gp_id,
                 businessName: response.client.business_name,
             }
+        }
+
+        // Prototype: show the real AI Report client's name and website in the header, on every page
+        try {
+            const aiResponse = await fetchAiReport(resolveAiReportClient(params.get('client_id')))
+            const aiReport = aiResponse.ok ? ((await aiResponse.json()) as AiReport) : null
+
+            if (aiReport?.client) {
+                client = { gpId: aiReport.client.gpid, businessName: getAiDisplayName(aiReport) }
+                meta = { ...meta, display_domain: getAiDomain(aiReport) }
+            }
+        } catch {
+            // Keep the sample client if the AI Report API is unreachable
         }
 
         if (Astro.slots.has('default')) {
@@ -166,11 +183,11 @@ const isAgency = meta?.is_agency ?? false
         })}
     >
         <div>
-            <div class="tw-h-[60px] xl:tw-h-[72px]"></div>
+            <div class="tw-h-[52px] xl:tw-h-[60px]"></div>
 
             <header
                 class:list={[
-                    'tw-fixed tw-top-0 tw-left-0 tw-right-0 tw-z-50 tw-h-[60px] xl:tw-h-[72px] tw-bg-slate-900 dark:tw-bg-white tw-flex tw-justify-between tw-items-center tw-px-6',
+                    'tw-fixed tw-top-0 tw-left-0 tw-right-0 tw-z-50 tw-h-[52px] xl:tw-h-[60px] tw-bg-slate-900 dark:tw-bg-white tw-flex tw-justify-between tw-items-center tw-px-6',
                 ]}
             >
                 {
@@ -179,21 +196,30 @@ const isAgency = meta?.is_agency ?? false
                             <span class="tw-font-bold">Insights</span> Dashboard
                         </p>
                     ) : (
-                        <div class:list={['tw-flex tw-flex-row tw-items-center tw-gap-4']}>
-                            <div
-                                class:list={[
-                                    'tw-flex tw-w-[72px] tw-h-[72px] xl:tw-w-[86px] xl:tw-h-[86px] tw-bg-cyan-100 tw-rounded-b tw-items-center tw-justify-center',
-                                ]}
-                            >
-                                <AppIcon />
-                            </div>
+                        <>
+                            {/* Prototype: same width and padding as <main>, so "townsquare" lines up with the content. From 1440px the icon hangs in the
+                            margin to its left; below that there's no room, so the icon takes the content edge and the word follows it. */}
+                            <div class="tw-pointer-events-none tw-absolute tw-inset-0">
+                                <div class="tw-mx-auto tw-flex tw-h-full tw-w-full tw-max-w-[1344px] tw-items-center tw-gap-3 tw-px-6">
+                                    <div class="tw-relative tw-flex tw-h-full tw-items-center tw-gap-3">
+                                        <div class="tw-flex tw-h-[58px] tw-w-[52px] xl:tw-h-[67px] tw-shrink-0 tw-self-start tw-items-center tw-justify-center tw-rounded-b tw-bg-cyan-100 min-[1440px]:tw-absolute min-[1440px]:tw-right-full min-[1440px]:tw-top-0 min-[1440px]:tw-mr-3 min-[1480px]:tw-w-16">
+                                            <AppIcon className="tw-h-auto tw-w-[38px] min-[1480px]:tw-w-[46px]" />
+                                        </div>
 
-                            <Logo className="tw-text-white dark:!tw-text-slate-900" client:only="react" />
-                        </div>
+                                        <div class="tw-pointer-events-auto">
+                                            <Logo className="!tw-h-6 !tw-w-[120px] xl:!tw-h-[30px] xl:!tw-w-[150px] tw-text-white dark:!tw-text-slate-900" client:only="react" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div />
+                        </>
                     )
                 }
 
-                <Header client:only="react" pathname={Astro.url.pathname} features={features} config={config} serviceKeys={serviceKeys} client={client} />
+                <div class="tw-relative">
+                    <Header client:only="react" pathname={Astro.url.pathname} features={features} config={config} serviceKeys={serviceKeys} client={client} />
+                </div>
             </header>
         </div>
 

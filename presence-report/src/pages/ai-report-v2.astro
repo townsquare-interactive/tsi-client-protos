@@ -1,0 +1,17 @@
+---
+// Prototype: a fresh pass at the AI Report, with questions 1-5 all in question 3's style. The home page (/) keeps the comparison of card styles
+import BaseLayout, { type SlotProps } from '@/layouts/BaseLayout.astro'
+import Page from '@/ui/AiReport/Page'
+---
+
+<BaseLayout pageTitle="AI Report">
+    {
+        (props: SlotProps) => {
+            return (
+                <Fragment>
+                    <Page client:only="react" {...props} version="fresh" />
+                </Fragment>
+            )
+        }
+    }
+</BaseLayout>

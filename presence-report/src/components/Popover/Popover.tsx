@@ -17,9 +17,16 @@ export default function Popover(props: PropsWithChildren<PopoverProps>) {
 
     return (
         <ReactPopover className="tw-relative">
-            <Button variant="secondary" type="ghost" as={ReactPopover.Button} className={clsx('tw-gap-x-1 tw-items-center', buttonClassName)} onClick={onOpen}>
+            <Button
+                size="tab"
+                variant="secondary"
+                type="ghost"
+                as={ReactPopover.Button}
+                className={clsx('tw-gap-x-1 tw-items-center', buttonClassName)}
+                onClick={onOpen}
+            >
                 {label}
-                <i className="fa-solid fa-caret-down tw-w-2.5 tw-h-6 tw-mx-1.5" />
+                <i className="fa-solid fa-caret-down tw-w-2.5 tw-h-5 tw-mx-1.5" />
             </Button>
 
             {isOpen && <div role="presentation" className="tw-fixed tw-inset-0 tw-bg-transparent tw-z-50" data-testid="popover-backdrop" onClick={onClose} />}

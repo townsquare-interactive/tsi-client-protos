@@ -18,8 +18,9 @@ export default function FooterItem(props: FooterItemProps) {
             aria-label={getAriaLabel(label, dispayValue)}
         >
             <div className="tw-flex tw-flex-row xl:tw-flex-col tw-items-center xl:tw-items-start tw-gap-1 xl:tw-gap-2">
-                <div className="tw-w-7 tw-h-7 tw-flex tw-items-center tw-justify-center">
-                    <i className={`fa-solid ${icon} tw-w-3 tw-h-6`}></i>
+                {/* Prototype: bigger icon, left-aligned with the label (was centered in a fixed 28px box) */}
+                <div className="tw-h-7 tw-flex tw-items-center">
+                    <i className={`fa-solid ${icon} tw-text-xl`}></i>
                 </div>
 
                 <p className="tw-font-semibold tw-text-xs">{label}</p>

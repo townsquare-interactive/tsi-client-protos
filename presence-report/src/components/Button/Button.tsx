@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import type { ComponentPropsWithoutRef, ElementType } from 'react'
 
-type ButtonSize = 'sm' | 'base' | 'lg'
+type ButtonSize = 'sm' | 'tab' | 'base' | 'lg'
 type ButtonVariant = 'primary' | 'secondary' | 'light'
 type ButtonType = 'standart' | 'ghost'
 
@@ -33,6 +33,8 @@ export default function Button<T extends ElementType>(props: ButtonProps<T>) {
 
 const classNamesBySize: Record<ButtonSize, string> = {
     sm: 'tw-px-2 tw-py-1 tw-text-sm',
+    // Prototype: tabs and dropdowns (date bar, AI Report question headers), a touch smaller than a regular button
+    tab: 'tw-px-3 tw-py-1.5 tw-text-[15px] tw-leading-5',
     base: 'tw-px-3 tw-py-2 tw-text-base',
     lg: 'tw-px-4 tw-py-2.5 tw-text-lg',
 }

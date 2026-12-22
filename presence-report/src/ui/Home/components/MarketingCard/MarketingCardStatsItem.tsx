@@ -19,8 +19,9 @@ export default function MarketingCardStatsItem(props: MarketingCardStatsItemProp
             aria-label={getAriaLabel(label, normalizedValue)}
         >
             <div className="tw-flex tw-items-start tw-flex-col tw-gap-1">
-                <div className="tw-w-7 tw-h-7 tw-flex tw-items-center tw-justify-center">
-                    <i data-testid={icon} className={`fa-solid ${icon} ${clsx('tw-w-6 tw-h-6', iconClassName)}`} />
+                {/* Prototype: bigger icon, left-aligned with the label (was centered in a fixed 28px box) */}
+                <div className="tw-h-7 tw-flex tw-items-center">
+                    <i data-testid={icon} className={`fa-solid ${icon} ${clsx('tw-text-xl', iconClassName)}`} />
                 </div>
 
                 <p className="tw-text-xs tw-font-semibold">{label}</p>

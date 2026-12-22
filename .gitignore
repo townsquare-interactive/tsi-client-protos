@@ -1,0 +1,11 @@
+# Secrets: API keys and env files. Never commit.
+ava-api.txt
+.env
+.env.*
+!.env.example
+
+# Real client data pulled from the AI Answers API. Local only.
+local-data/
+
+# macOS
+.DS_Store
