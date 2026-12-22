@@ -49,7 +49,7 @@ export default function SiteViewsCard(props: SiteViewsCardProps) {
             </div>
 
             <Card.Footer className="tw-flex tw-flex-col md:tw-flex-row md:tw-items-center md:tw-gap-6 xl:tw-gap-48">
-                <p className="tw-text-base tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-mb-4 md:tw-mb-0">Traffic Sources</p>
+                <p className="tw-text-base tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-mb-4 md:tw-mb-0">Traffic Sources</p>
 
                 <div className="tw-flex tw-flex-col md:tw-flex-row tw-gap-3 tw-flex-grow">
                     <Details

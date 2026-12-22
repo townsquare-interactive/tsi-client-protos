@@ -26,7 +26,7 @@ export default function TotalStats(props: TotalStatsProps) {
                 </p>
 
                 <p
-                    className="tw-text-lg tw-font-semibold tw-text-slate-600 dark:tw-text-slate-400"
+                    className="tw-text-lg tw-font-semibold tw-text-slate-600 dark:tw-text-slate-300"
                     aria-label={getAriaLabel(`${label} lifetime`, lifetime)}
                 >{`${lifetime} Lifetime`}</p>
             </div>

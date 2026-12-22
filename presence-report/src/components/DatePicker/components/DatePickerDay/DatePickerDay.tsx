@@ -17,7 +17,7 @@ export default function DatePickerDay(props: DatePickerDayProps) {
         <div
             key={entity.$date.toDateString()}
             className={clsx(
-                'tw-w-10 tw-h-10 tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-rounded-full',
+                'tw-w-10 tw-h-10 tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-rounded-full',
                 entity.now && !isInRange(entity.range) && 'tw-border-slate-300 dark:tw-border-slate-700 tw-border',
                 {
                     'hover:tw-bg-slate-300 dark:hover:tw-bg-slate-700': entity.inCurrentMonth && !isInRange(entity.range) && !isInSelectingMode,

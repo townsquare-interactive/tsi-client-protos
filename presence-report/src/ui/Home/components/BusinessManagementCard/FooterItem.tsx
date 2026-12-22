@@ -14,7 +14,7 @@ export default function FooterItem(props: FooterItemProps) {
 
     return (
         <div
-            className="tw-flex tw-flex-1 tw-justify-between tw-items-center xl:tw-items-end tw-border tw-border-slate-200 dark:tw-border-slate-800 tw-rounded-md tw-p-2 xl:tw-p-3 tw-text-slate-600 dark:tw-text-slate-400"
+            className="tw-flex tw-flex-1 tw-justify-between tw-items-center xl:tw-items-end tw-border tw-border-slate-200 dark:tw-border-slate-800 tw-rounded-inner tw-p-2 xl:tw-p-3 tw-text-slate-600 dark:tw-text-slate-300"
             aria-label={getAriaLabel(label, dispayValue)}
         >
             <div className="tw-flex tw-flex-row xl:tw-flex-col tw-items-center xl:tw-items-start tw-gap-1 xl:tw-gap-2">

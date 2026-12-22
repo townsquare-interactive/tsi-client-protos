@@ -53,20 +53,22 @@ export default function StickyHeader({ title, tooltip, sticky = true, children }
             )}
         >
             {/* The bar: only shows when stuck, and runs the full browser width while the content keeps the page width */}
-            <div
-                aria-hidden
-                className={clsx(
-                    'tw-pointer-events-none tw-absolute tw-inset-y-0 tw-left-1/2 -tw-z-10 tw-w-screen -tw-translate-x-1/2 tw-bg-slate-600 tw-shadow-md tw-transition-opacity tw-duration-150',
-                    isStuck ? 'tw-opacity-100' : 'tw-opacity-0'
-                )}
-            ></div>
+            {sticky && (
+                <div
+                    aria-hidden
+                    className={clsx(
+                        'tw-pointer-events-none tw-absolute tw-inset-y-0 tw-left-1/2 -tw-z-10 tw-w-screen -tw-translate-x-1/2 tw-bg-slate-600 tw-shadow-md tw-transition-opacity tw-duration-150',
+                        isStuck ? 'tw-opacity-100' : 'tw-opacity-0'
+                    )}
+                ></div>
+            )}
 
             <div className="tw-mr-auto tw-flex tw-items-center tw-gap-x-1.5 sm:tw-gap-x-3">
                 <h3 className={clsx('tw-text-lg sm:tw-text-xl tw-font-medium', isStuck ? 'tw-text-white' : 'tw-text-slate-600 dark:tw-text-slate-300')}>
                     {title}
                 </h3>
-                <Tooltip.Desktop className="tw-hidden md:tw-block" tooltip={tooltip} compact />
-                <Tooltip.Mobile className="md:tw-hidden" tooltip={tooltip} compact />
+                <Tooltip.Desktop className="tw-hidden md:tw-block" tooltip={tooltip} onDark={isStuck} />
+                <Tooltip.Mobile className="md:tw-hidden" tooltip={tooltip} onDark={isStuck} />
             </div>
 
             {children?.(isStuck)}

@@ -69,7 +69,7 @@ export default function ScreenshotModal({ isOpen, onClose, picture, engine, ques
 
                             <div tabIndex={0} aria-label="Screenshot" className="tw-min-h-0 tw-flex-1 tw-overflow-auto">
                                 {status !== 'ready' && (
-                                    <p className="tw-px-6 tw-py-24 tw-text-center tw-text-sm tw-text-slate-500 dark:tw-text-slate-400">
+                                    <p className="tw-px-6 tw-py-24 tw-text-center tw-text-sm tw-text-slate-500 dark:tw-text-slate-300">
                                         {status === 'loading' ? 'Loading the screenshot…' : 'This screenshot didn’t load. Try the full size link above.'}
                                     </p>
                                 )}

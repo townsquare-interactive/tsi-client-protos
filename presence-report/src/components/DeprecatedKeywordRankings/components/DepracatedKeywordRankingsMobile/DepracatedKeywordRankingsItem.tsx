@@ -15,7 +15,7 @@ const DepracatedKeywordRankingsItem = (props: DepracatedKeywordRankingsItemProps
     const page = normalizeRankValue(props.page)
 
     return (
-        <div className="tw-flex-1 tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold">
+        <div className="tw-flex-1 tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold">
             <p className="tw-text-3xs tw-font-normal tw-mb-0.5">{title}</p>
 
             <div className="tw-flex tw-overflow-hidden tw-uppercase tw-h-6 tw-gap-x-1">

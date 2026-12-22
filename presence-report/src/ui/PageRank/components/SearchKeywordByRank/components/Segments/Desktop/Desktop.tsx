@@ -20,7 +20,7 @@ export default function SegmentsDesktop(props: SegmentsDesktopProps) {
     const features = useFeatures()
 
     return (
-        <div className="tw-w-full tw-text-center tw-text-slate-600 dark:tw-text-slate-400 tw-text-sm tw-font-semibold">
+        <div className="tw-w-full tw-text-center tw-text-slate-600 dark:tw-text-slate-300 tw-text-sm tw-font-semibold">
             <div className="tw-bg-slate-100 tw-border-b tw-border-slate-200 dark:tw-border-slate-800 dark:tw-bg-slate-800/50 tw-flex">
                 <Head className="!tw-px-0" style={{ width: COLOR_COLUMN_SIZE }} />
                 <Head className="tw-text-left tw-flex-1">Phrase Count</Head>

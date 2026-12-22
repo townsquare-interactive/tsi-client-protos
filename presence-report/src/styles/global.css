@@ -52,6 +52,34 @@
     font-variant: normal;
 }
 
+/* Prototype: dark slate shades. Light mode, and dark mode with ?cards=current, use Tailwind's own values. */
+:root {
+    --slate-600: 71 85 105;
+    --slate-700: 51 65 85;
+    --slate-800: 30 41 59;
+    --slate-900: 15 23 42;
+    --slate-950: 2 6 23;
+}
+
+@media (prefers-color-scheme: dark) {
+    /* Same hue as the page background (#0a1635), a little lighter, so cards stand out */
+    :root:not([data-cards='current']) {
+        --slate-600: 67 86 129;
+        --slate-700: 45 63 107;
+        --slate-800: 30 46 87;
+        --slate-900: 18 32 68;
+        --slate-950: 6 14 36;
+    }
+
+    :root[data-cards='strong'] {
+        --slate-600: 74 96 150;
+        --slate-700: 54 75 128;
+        --slate-800: 38 58 108;
+        --slate-900: 24 41 86;
+        --slate-950: 10 21 49;
+    }
+}
+
 body {
     display: flex;
     flex-direction: column;
@@ -98,7 +126,7 @@ body.agency {
 
     @media (prefers-color-scheme: dark) {
         .bg-gradient {
-            background: linear-gradient(150.07deg, #253459 23.56%, rgba(25, 38, 69, 0) 78.53%), rgba(15, 23, 42, 0.7);
+            background: linear-gradient(150.07deg, #253459 23.56%, rgba(25, 38, 69, 0) 78.53%), rgb(var(--slate-900) / 0.7);
         }
     }
 }

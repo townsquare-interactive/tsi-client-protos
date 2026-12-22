@@ -16,7 +16,7 @@ export default function StatsIndicator(props: StatsIndicatorProps) {
     return (
         <div
             className={clsx(
-                'tw-rounded-lg tw-bg-slate-50 dark:tw-bg-slate-950 tw-p-4 tw-pb-6 tw-flex tw-justify-between xl:tw-justify-start tw-gap-x-3 tw-border tw-border-slate-200 dark:tw-border-slate-800',
+                'tw-rounded-inner tw-bg-slate-50 dark:tw-bg-slate-950 tw-p-4 tw-pb-6 tw-flex tw-justify-between xl:tw-justify-start tw-gap-x-3 tw-border tw-border-slate-200 dark:tw-border-slate-800',
                 className
             )}
         >

@@ -14,7 +14,7 @@ export default function SearchVolumeValue(props: Props) {
     }
 
     return (
-        <div className="tw-text-base-600 dark:tw-text-base-400 tw-font-normal tw-uppercase tw-text-3xs">
+        <div className="tw-text-base-600 dark:tw-text-base-300 tw-font-normal tw-uppercase tw-text-3xs">
             {short ? (
                 'Not Available'
             ) : (

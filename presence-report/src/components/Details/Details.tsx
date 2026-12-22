@@ -15,7 +15,7 @@ export default function Details(props: DetailsProps) {
         <div
             {...rest}
             className={clsx(
-                'tw-flex tw-flex-grow tw-items-center tw-p-2 tw-border tw-rounded-md tw-border-slate-200 dark:tw-border-slate-800 tw-space-x-2 tw-text-slate-600 dark:tw-text-slate-400',
+                'tw-flex tw-flex-grow tw-items-center tw-p-2 tw-border tw-rounded-inner tw-border-slate-200 dark:tw-border-slate-800 tw-space-x-2 tw-text-slate-600 dark:tw-text-slate-300',
                 className
             )}
         >

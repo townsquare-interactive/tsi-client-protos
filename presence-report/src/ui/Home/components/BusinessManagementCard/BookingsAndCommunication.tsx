@@ -16,7 +16,7 @@ export default function BookingsAndCommunication(props: BookingsAndCommunication
     return (
         <Card.Container className="md:tw-flex-1 md:tw-rounded-tl-none md:tw-shadow-none md:tw-bg-transparent md:bg-gradient">
             <div className={clsx('tw-p-6 md:tw-p-8 tw-flex tw-flex-1 tw-flex-col md:tw-flex-row tw-justify-between md:tw-items-center tw-gap-2 md:tw-gap-4')}>
-                <p className="tw-text-slate-600 dark:tw-text-slate-400 tw-text-base xl:tw-text-lg tw-font-semibold tw-text-ellipsis tw-overflow-hidden">
+                <p className="tw-text-slate-600 dark:tw-text-slate-300 tw-text-base xl:tw-text-lg tw-font-semibold tw-text-ellipsis tw-overflow-hidden">
                     Bookings & Communication
                 </p>
 

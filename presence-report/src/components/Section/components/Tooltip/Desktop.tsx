@@ -9,12 +9,12 @@ import Content from './Content'
 
 type TooltipDesktopProps = ComponentProps<'div'> & {
     tooltip: TooltipEntity
-    /** Prototype: small gray button that sits beside a title, with the pop-up opening to its right */
-    compact?: boolean
+    /** Prototype: for the stuck section header, which is dark in light mode too */
+    onDark?: boolean
 }
 
 export default function TooltipDesktop(props: TooltipDesktopProps) {
-    const { tooltip, className, compact = false } = props
+    const { tooltip, className, onDark = false } = props
 
     const [visible, setVisible] = useState(false)
 
@@ -23,7 +23,7 @@ export default function TooltipDesktop(props: TooltipDesktopProps) {
 
     return (
         <Popover className={clsx('tw-relative', className)}>
-            <TooltipButton onClick={onShow} as={Popover.Button} compact={compact} />
+            <TooltipButton onClick={onShow} as={Popover.Button} onDark={onDark} />
 
             {visible && <div role="presentation" className="tw-fixed tw-inset-0 tw-bg-transparent tw-z-10" onClick={onClose} />}
 
@@ -39,7 +39,7 @@ export default function TooltipDesktop(props: TooltipDesktopProps) {
                 leaveTo="tw-transform tw-scale-95 tw-opacity-0"
                 className="tw-relative tw-z-10"
             >
-                <Popover.Panel static className={clsx('tw-absolute tw-top-0 tw-mt-3 tw-w-[350px]', compact ? 'tw-left-0' : 'tw-right-0')}>
+                <Popover.Panel static className="tw-absolute tw-top-0 tw-left-0 tw-mt-3 tw-w-[350px]">
                     <div className="tw-bg-white dark:tw-bg-slate-900 tw-shadow-md tw-ring-[5px] tw-ring-slate-900/10 dark:tw-ring-[#394C7A]/40 tw-rounded-lg tw-overflow-hidden">
                         <Header.Desktop>{tooltip.title}</Header.Desktop>
                         <Content content={tooltip.content} />

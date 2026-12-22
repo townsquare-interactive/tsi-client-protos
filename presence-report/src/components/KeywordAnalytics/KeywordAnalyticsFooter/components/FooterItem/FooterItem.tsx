@@ -20,7 +20,7 @@ export default function FooterItem(props: FooterItemProps) {
     return (
         <div className="tw-flex tw-flex-1 tw-py-4 tw-px-7 lg:tw-px-8 tw-items-center tw-justify-between">
             <div className="tw-flex tw-flex-col tw-gap-1.5 tw-font-semibold tw-text-wrap">
-                <p className="tw-text-xs lg:tw-text-base tw-text-slate-600 dark:tw-text-slate-400">{title}</p>
+                <p className="tw-text-xs lg:tw-text-base tw-text-slate-600 dark:tw-text-slate-300">{title}</p>
                 <p className="tw-text-xs lg:tw-text-lg tw-text-slate-800 dark:tw-text-slate-200">{description}</p>
             </div>
 

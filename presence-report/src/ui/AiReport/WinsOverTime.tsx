@@ -13,7 +13,7 @@ import { aiEngineNames, type AiReport } from '@/types/aiReport'
 import StickyHeader, { type StickyHeaderProps } from './StickyHeader'
 
 // The questions run once a month, so the shorter choices would only show one or two bars
-const PERIODS: PeriodFilterValue[] = ['6m', 'ytd', '1y', 'life']
+export const PERIODS: PeriodFilterValue[] = ['6m', 'ytd', '1y', 'life']
 
 const SERIES = [
     { key: 'routine', label: 'Routine', fill: '#06A1BC', dot: 'tw-text-[#06A1BC]' },
@@ -57,9 +57,9 @@ export default function WinsOverTime({ report, title, tooltip }: StickyHeaderPro
     // Recharts reads each bar's opacity from its data, so hovering a table row fades the other bars too
     const chartData = months.map((month) => ({ ...month, fillOpacity: activeKey && activeKey !== month.key ? 0.35 : 1 }))
 
-    const gridColor = getFillColor('#1E293B', '#E2E8F0')
-    const labelColor = getFillColor('#94A3B8', '#475569')
-    const gapColor = getFillColor('#0F172A', '#FFFFFF')
+    const gridColor = getFillColor('rgb(var(--slate-800))', '#E2E8F0')
+    const labelColor = getFillColor('#CBD5E1', '#475569')
+    const gapColor = getFillColor('rgb(var(--slate-900))', '#FFFFFF')
 
     const headerCell = 'tw-sticky tw-top-0 tw-bg-slate-50 dark:tw-bg-slate-800 tw-px-4 tw-py-3 tw-font-semibold tw-whitespace-nowrap'
 

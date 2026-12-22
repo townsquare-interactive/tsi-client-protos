@@ -37,6 +37,9 @@ export const getAiCheckedOn = (report: AiReport) => dayFormat.format(new Date(re
 export const getAiAskedOn = (report: AiReport) =>
     new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }).format(new Date(report.run.askedAt))
 
+/** The API says "Named first of 5"; the report just says "Mentioned". Knew-you results stay as they are. */
+export const getResultLabel = (result: string) => (result.startsWith('Named ') ? 'Mentioned' : result)
+
 /** "Named first of 5" -> 1, "Named 2nd of 4" -> 2. Null for knew-you results. */
 export const getWinPosition = (result: string) => {
     const match = result.match(/^Named (first|\d+)(?:st|nd|rd|th)? of/)

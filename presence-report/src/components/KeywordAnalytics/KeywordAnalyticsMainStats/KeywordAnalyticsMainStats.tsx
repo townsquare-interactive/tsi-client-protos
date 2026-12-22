@@ -36,7 +36,8 @@ export default function KeywordAnalyticsMainStats(props: KeywordAnalyticsMainSta
             )}
         >
             <div className="tw-flex tw-justify-between tw-items-start tw-basis-8 tw-mb-9 md:tw-mb-8 xl:tw-mb-0">
-                <p>Total Rankings</p>
+                {/* Prototype: the cyan card is dark in dark mode, so its label takes the same teal as the other cards' */}
+                <p className={clsx(variant === 'cyan' && classNames.text)}>Total Rankings</p>
 
                 {/* INFO: Will be used in the future */}
                 {/* <Indicator
@@ -80,6 +81,6 @@ const classNamesByVariant: Record<
     cyan: {
         container: 'tw-bg-white dark:tw-bg-slate-900',
         text: 'tw-text-cyan-400',
-        extraText: 'tw-text-slate-600 dark:tw-text-slate-400',
+        extraText: 'tw-text-slate-600 dark:tw-text-slate-300',
     },
 }

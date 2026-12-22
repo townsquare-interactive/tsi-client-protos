@@ -14,7 +14,7 @@ export default function TableCell(props: TableCellProps) {
     const { cellValue, className, children } = props
 
     return (
-        <div className={`tw-text-xs md:tw-text-sm tw-text-base-800 tw-tracking-wide tw-py-1 tw-px-2 dark:tw-text-base-400 ${className}`}>
+        <div className={`tw-text-xs md:tw-text-sm tw-text-base-800 tw-tracking-wide tw-py-1 tw-px-2 dark:tw-text-base-300 ${className}`}>
             {cellValue}
             {children}
         </div>

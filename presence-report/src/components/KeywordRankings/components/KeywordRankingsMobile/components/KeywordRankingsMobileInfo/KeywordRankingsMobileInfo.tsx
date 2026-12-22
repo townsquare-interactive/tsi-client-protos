@@ -14,11 +14,11 @@ const Container = (props: ComponentProps<'div'>) => {
 }
 
 const Title = (props: PropsWithChildren) => {
-    return <p className="tw-font-normal tw-text-slate-600 dark:tw-text-slate-400 tw-text-3xs">{props.children}</p>
+    return <p className="tw-font-normal tw-text-slate-600 dark:tw-text-slate-300 tw-text-3xs">{props.children}</p>
 }
 
 const Text = (props: ComponentProps<'p'>) => {
-    return <p {...props} className={clsx('tw-font-semibold tw-text-2xs tw-text-slate-600 dark:tw-text-slate-400', props.className)} />
+    return <p {...props} className={clsx('tw-font-semibold tw-text-2xs tw-text-slate-600 dark:tw-text-slate-300', props.className)} />
 }
 
 export default {

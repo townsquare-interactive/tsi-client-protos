@@ -45,7 +45,7 @@ export default function MarketingCard(props: MarketingCardProps) {
                         </p>
 
                         <p
-                            className="tw-font-semibold tw-text-slate-600 dark:tw-text-slate-400 tw-text-lg"
+                            className="tw-font-semibold tw-text-slate-600 dark:tw-text-slate-300 tw-text-lg"
                             aria-label={getAriaLabelByPattern(`The lifetime value of {label} is ${stats.lifetimeTotal}`, ariaEntityLabel)}
                         >
                             {stats.lifetimeTotal} Lifetime
@@ -54,7 +54,7 @@ export default function MarketingCard(props: MarketingCardProps) {
                 </div>
 
                 <Card.Body variant="secondary" className="tw-col-span-2 tw-py-6 tw-flex-1 tw-flex tw-flex-col">
-                    <p className="tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-text-base tw-mb-4">Emails/SMS</p>
+                    <p className="tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-text-base tw-mb-4">Emails/SMS</p>
 
                     <div className="tw-flex tw-flex-col tw-grow">
                         <MarketingCardStatsItemsContainer>

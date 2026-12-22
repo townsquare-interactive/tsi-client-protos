@@ -82,7 +82,7 @@ export default function Table(props: TableProps) {
      * See this problem: https://stackoverflow.com/questions/50361698/border-style-do-not-work-with-sticky-position-element
      */
     return (
-        <table className="tw-block tw-overflow-y-auto tw-max-h-[600px] tw-border-separate tw-border-spacing-0 tw-text-xs lg:tw-text-sm tw-font-semibold tw-w-full tw-text-slate-600 dark:tw-text-slate-400">
+        <table className="tw-block tw-overflow-y-auto tw-max-h-[600px] tw-border-separate tw-border-spacing-0 tw-text-xs lg:tw-text-sm tw-font-semibold tw-w-full tw-text-slate-600 dark:tw-text-slate-300">
             <thead className="tw-sticky tw-top-0 tw-bg-slate-100 dark:tw-bg-slate-900">
                 {headerGroups.map((headerGroup) => (
                     <tr key={headerGroup.id}>

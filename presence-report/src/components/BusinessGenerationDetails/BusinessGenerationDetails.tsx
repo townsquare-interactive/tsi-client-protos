@@ -20,9 +20,9 @@ export default function BusinessGenerationDetails(props: BusinessGenerationDetai
 
     return (
         <div className="tw-px-8 tw-py-6 tw-flex tw-flex-1 tw-flex-col tw-gap-4">
-            <p className="tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-text-base">{label}</p>
+            <p className="tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-text-base">{label}</p>
 
-            <div className="tw-bg-white tw-relative dark:tw-bg-slate-900 tw-border-slate-200 dark:tw-border-slate-800 tw-border tw-rounded-lg tw-flex tw-flex-col tw-basis-[105px] tw-justify-end">
+            <div className="tw-bg-white tw-relative dark:tw-bg-slate-900 tw-border-slate-200 dark:tw-border-slate-800 tw-border tw-rounded-inner tw-flex tw-flex-col tw-basis-[105px] tw-justify-end">
                 <Indicator type={type} className="tw-absolute tw-top-2 tw-right-2" ariaEntityLabel={label} />
 
                 <div className="tw-pb-3 tw-px-4 tw-flex tw-justify-between tw-items-end">
@@ -33,7 +33,7 @@ export default function BusinessGenerationDetails(props: BusinessGenerationDetai
                     {data.details && (
                         <div className="tw-flex tw-flex-col tw-items-end">
                             {data.details.map((detail, index) => (
-                                <p key={`detail-entity-${index}`} className="tw-text-xs tw-font-semibold tw-text-slate-600 dark:tw-text-slate-400">
+                                <p key={`detail-entity-${index}`} className="tw-text-xs tw-font-semibold tw-text-slate-600 dark:tw-text-slate-300">
                                     {detail}
                                 </p>
                             ))}

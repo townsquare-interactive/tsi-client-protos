@@ -6,18 +6,20 @@ import Section from '@/components/Section'
 import Card from '@/components/Card'
 import MainStats from '@/components/MainStats'
 import SelectDateRange from '@/components/SelectDateRange'
-import ActivityLog, { getActivity } from './ActivityLog'
-import InPlace from './InPlace'
+import ActivityLog, { getActivity, getMonthActivity } from './ActivityLog'
+import CampaignAnalyticsBanner from './CampaignAnalyticsBanner'
 import ScreenshotModal from './ScreenshotModal'
-import WinsOverTime from './WinsOverTime'
+import WorkSection from './WorkSection'
+import WinsOverTime, { PERIODS } from './WinsOverTime'
 import QuestionsHeader, { type ServiceFilter } from './QuestionsHeader'
-import { getMonthlyWins, getQuestionsForMonth } from '@/helpers/aiReport/monthlyWins'
+import { dateRangeEntities } from '@/components/SelectDateRange/constants'
+import { filterMonths, getMonthlyWins, getQuestionsForMonth, type MonthlyWins } from '@/helpers/aiReport/monthlyWins'
 import FooterItem from '@/ui/Home/components/BusinessManagementCard/FooterItem'
 import GlobalLoadingIndicatorProvider from '@/providers/GlobalLoadingIndicatorProvider'
 import { withRootProvider } from '@/providers/RootProvider'
 import clsx from 'clsx'
 import { aiEngineNames, type AiAnswer, type AiEngineKey, type AiQuestion, type AiReport, type AiReportNotReady, type AiWin } from '@/types/aiReport'
-import { getAiAskedOn, getAiCheckedOn, getAiDisplayName, getAiMonth, getAiTown, getWinPosition } from '@/helpers/aiReport/display'
+import { getAiAskedOn, getAiCheckedOn, getAiDisplayName, getAiMonth, getAiTown, getResultLabel, getWinPosition } from '@/helpers/aiReport/display'
 
 /* ------------------------------------------------------------------------------------------------
  * Text helpers
@@ -94,12 +96,6 @@ const TONE_ICON_COLOR_ON_DARK: Record<Tone, string> = {
     none: 'tw-text-slate-400',
 }
 
-const ordinal = (position: number) => {
-    if (position === 1) return 'first'
-    const suffix = position % 100 >= 11 && position % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][position % 10] ?? 'th')
-    return `${position}${suffix}`
-}
-
 function describeAnswer(question: AiQuestion, answer: AiAnswer): { tone: Tone; label: string; text: string } {
     if (!answer.answered) {
         return { tone: 'none', label: 'No answer', text: 'This AI didn’t answer the question.' }
@@ -112,11 +108,11 @@ function describeAnswer(question: AiQuestion, answer: AiAnswer): { tone: Tone; l
     }
 
     if (answer.win) {
-        return { tone: 'good', label: 'Recommended you', text: answer.position ? `Named you ${ordinal(answer.position)}.` : 'Named you.' }
+        return { tone: 'good', label: 'Recommended you', text: 'Mentioned' }
     }
 
-    if (answer.named) return { tone: 'partial', label: 'Mentioned you', text: 'Mentioned you, but didn’t recommend you.' }
-    return { tone: 'none', label: 'Not named', text: 'Recommended other businesses.' }
+    if (answer.named) return { tone: 'partial', label: 'Not recommended', text: 'Mentioned you, but didn’t recommend you.' }
+    return { tone: 'none', label: 'Not mentioned', text: 'Recommended other businesses.' }
 }
 
 function StatusPill({ tone, label }: { tone: Tone; label: string }) {
@@ -169,7 +165,7 @@ function CheckCell({ question, answer }: { question: AiQuestion; answer: AiAnswe
     const { tone, label, text } = describeAnswer(question, answer)
 
     return (
-        <div className="tw-flex tw-flex-col tw-gap-2 tw-rounded-md tw-border tw-border-slate-200 dark:tw-border-slate-800 tw-p-4">
+        <div className="tw-flex tw-flex-col tw-gap-2 tw-rounded-inner tw-border tw-border-slate-200 dark:tw-border-slate-800 tw-p-4">
             <div className="tw-flex tw-items-center tw-justify-between tw-gap-2">
                 <span className="tw-text-sm tw-font-semibold tw-text-slate-900 dark:tw-text-white">{aiEngineNames[answer.engine]}</span>
                 <StatusPill tone={tone} label={label} />
@@ -187,12 +183,12 @@ function CheckCell({ question, answer }: { question: AiQuestion; answer: AiAnswe
 function SideStat({ label, value, note }: { label: string; value: number; note: string }) {
     return (
         <div className="tw-px-8 tw-py-6 tw-flex tw-flex-1 tw-flex-col tw-gap-4">
-            <p className="tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-text-base">{label}</p>
+            <p className="tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-text-base">{label}</p>
 
-            <div className="tw-bg-white dark:tw-bg-slate-900 tw-border-slate-200 dark:tw-border-slate-800 tw-border tw-rounded-lg tw-flex tw-flex-col tw-basis-[105px] tw-justify-end">
+            <div className="tw-bg-white dark:tw-bg-slate-900 tw-border-slate-200 dark:tw-border-slate-800 tw-border tw-rounded-inner tw-flex tw-flex-col tw-basis-[105px] tw-justify-end">
                 <div className="tw-pb-3 tw-px-4 tw-flex tw-justify-between tw-items-end tw-gap-3">
                     <p className="tw-font-bold tw-text-5xl tw-text-cyan-400">{value}</p>
-                    <p className="tw-text-xs tw-font-semibold tw-text-right tw-text-slate-600 dark:tw-text-slate-400">{note}</p>
+                    <p className="tw-text-xs tw-font-semibold tw-text-right tw-text-slate-600 dark:tw-text-slate-300">{note}</p>
                 </div>
             </div>
         </div>
@@ -228,7 +224,7 @@ function Summary({ report }: { report: AiReport }) {
             <Card.Footer className="!tw-p-0">
                 {/* Prototype: Site Interactions items, with the title as the first of 4 even columns */}
                 <div className="tw-px-6 tw-py-6 md:tw-py-4 tw-grid tw-grid-cols-1 xl:tw-grid-cols-4 xl:tw-items-center tw-gap-x-6 tw-gap-y-3">
-                    <p className="tw-shrink-0 tw-font-semibold tw-text-base tw-text-slate-600 dark:tw-text-slate-400">Answer Breakdown</p>
+                    <p className="tw-shrink-0 tw-font-semibold tw-text-base tw-text-slate-600 dark:tw-text-slate-300">Answer Breakdown</p>
                     <div className="tw-contents">
                         <FooterItem label={`Knew You (of ${knewYou.asked})`} value={knewYou.wins} icon="fa-id-card" />
                         <FooterItem label={`Recommended You (of ${recommended.asked})`} value={recommended.wins} icon="fa-thumbs-up" />
@@ -296,8 +292,8 @@ function AnswerShot({ report, win }: { report: AiReport; win: AiWin }) {
                                 </mark>
                             </p>
                             <p className="tw-flex tw-items-center tw-gap-2 tw-font-semibold tw-text-cyan-700 dark:tw-text-cyan-300">
-                                <i className="fa-solid fa-trophy"></i>
-                                {win.result}
+                                <i className="fa-solid fa-circle-check"></i>
+                                {getResultLabel(win.result)}
                             </p>
                             {/* Prototype: stand-in lines until the API sends "What it said about you" */}
                             <div aria-hidden className="tw-space-y-2 tw-pt-1">
@@ -326,31 +322,46 @@ function AnswerShot({ report, win }: { report: AiReport; win: AiWin }) {
 function Overview({ report, version }: { report: AiReport; version: PageVersion }) {
     // v2 has the activity log beside the story; the original page keeps the answer card
     const isFresh = version === 'fresh'
-    const activity = getActivity(report)
-    const hasActivity = isFresh && activity.done.length + activity.upcoming.length > 0
+    const activity = getMonthActivity(report)
+    const hasActivity = isFresh && activity.length > 0
     const hero = isFresh ? undefined : pickHeroWin(report.wins)
-    const hasAside = Boolean(hero) || hasActivity
     const story = report.missing.includes('ava_month') ? null : report.story
 
     return (
         <div
             className={clsx(
-                'tw-grid tw-grid-cols-1 tw-gap-12 xl:tw-gap-16 tw-pt-4',
+                'tw-grid tw-grid-cols-1 tw-gap-12 tw-pt-4',
+                // The text column narrows so the updates card still fits beside it on tablets; once there's room to spare, the card
+                // is centered in the space left of the page
                 isFresh ? 'tw-items-start' : 'tw-items-center',
-                hasAside && 'xl:tw-grid-cols-[minmax(0,1fr)_420px]'
+                hero && 'xl:tw-grid-cols-[minmax(0,1fr)_420px] xl:tw-gap-16',
+                hasActivity &&
+                    'md:tw-grid-cols-[minmax(0,48rem)_minmax(320px,1fr)] md:tw-gap-8 lg:tw-grid-cols-[minmax(0,48rem)_minmax(360px,1fr)] lg:tw-gap-12 xl:tw-gap-0'
             )}
         >
             <article className="tw-max-w-3xl">
                 <p className="tw-flex tw-items-center tw-gap-3 tw-text-sm tw-font-semibold tw-uppercase tw-tracking-wide tw-text-cyan-700 dark:tw-text-cyan-300">
                     Your AI Report · {getAiMonth(report)}
-                    <span className="tw-font-normal tw-normal-case tw-tracking-normal tw-text-slate-500 dark:tw-text-slate-400">
+                    <span className="tw-font-normal tw-normal-case tw-tracking-normal tw-text-slate-500 dark:tw-text-slate-300">
                         Checked {getAiCheckedOn(report)}
                     </span>
                 </p>
 
-                <h2 className="tw-mt-4 tw-text-4xl md:tw-text-5xl tw-font-bold tw-leading-tight tw-text-slate-900 dark:tw-text-white">{getHeadline(report)}</h2>
+                <h2
+                    className={clsx(
+                        'tw-mt-4 tw-text-4xl tw-font-bold tw-leading-tight tw-text-slate-900 dark:tw-text-white',
+                        hasActivity ? 'lg:tw-text-5xl' : 'md:tw-text-5xl'
+                    )}
+                >
+                    {getHeadline(report)}
+                </h2>
 
-                <div className="tw-mt-8 tw-space-y-6 tw-text-lg md:tw-text-xl tw-font-light tw-leading-[1.8] tw-text-slate-600 dark:tw-text-slate-300">
+                <div
+                    className={clsx(
+                        'tw-mt-8 tw-space-y-6 tw-text-lg tw-font-light tw-leading-[1.8] tw-text-slate-600 dark:tw-text-slate-300',
+                        hasActivity ? 'lg:tw-text-xl' : 'md:tw-text-xl'
+                    )}
+                >
                     {story ? (
                         story.boxes.map((box) => (
                             <p key={box.title}>
@@ -372,7 +383,7 @@ function Overview({ report, version }: { report: AiReport; version: PageVersion 
             </article>
 
             {hero && <AnswerShot report={report} win={hero} />}
-            {hasActivity && <ActivityLog {...activity} />}
+            {hasActivity && <ActivityLog key={report.client.gpid} items={activity} month={getAiMonth(report)} />}
         </div>
     )
 }
@@ -421,7 +432,7 @@ function AnswerBox({
     return (
         <div
             className={clsx(
-                'tw-flex tw-gap-3 tw-rounded-xl tw-p-5',
+                'tw-flex tw-gap-3 tw-rounded-inner tw-p-5',
                 'tw-border tw-bg-white dark:tw-bg-slate-900',
                 subtle ? 'tw-border-slate-100 dark:tw-border-slate-800' : 'tw-border-slate-200 dark:tw-border-slate-800'
             )}
@@ -433,15 +444,17 @@ function AnswerBox({
                         status.tone === 'good' ? 'tw-text-emerald-400' : status.tone === 'partial' ? 'tw-text-[#F7A643]' : 'tw-text-slate-500'
                     )}
                 >
-                    <i className={clsx('fa-solid', status.tone === 'good' ? 'fa-trophy' : TONES[status.tone].icon)}></i>
-                    {result ?? status.text}
+                    <i className={clsx('fa-solid', TONES[status.tone].icon)}></i>
+                    {result ? getResultLabel(result) : status.text}
                     {linkInside && (
                         <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} className={'tw-ml-auto tw-font-semibold'} />
                     )}
                 </p>
                 {(answer.said || answer.answered) && (
                     <div className="tw-space-y-1.5 tw-border-t tw-pt-3 tw-border-slate-100 dark:tw-border-slate-800">
-                        <p className="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-wide tw-text-slate-400">What it said about you</p>
+                        <p className="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-wide tw-text-slate-400 dark:tw-text-slate-300">
+                            What it said about you
+                        </p>
                         {answer.said ? (
                             <blockquote className="tw-font-light tw-leading-[1.8] tw-text-slate-600 dark:tw-text-slate-300">“{answer.said}”</blockquote>
                         ) : (
@@ -475,7 +488,7 @@ function QuestionTabsCard({ report, question }: { report: AiReport; question: Ai
             <div className="md:tw-grid md:tw-grid-cols-3 tw-divide-y md:tw-divide-y-0 md:tw-divide-x tw-divide-slate-200 dark:tw-divide-slate-800">
                 <div className="tw-p-6 tw-flex tw-flex-col tw-gap-6">
                     <div className="tw-space-y-3">
-                        <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-400">
+                        <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-300">
                             <QuestionText report={report} text={question.text} />
                         </p>
                     </div>
@@ -493,7 +506,7 @@ function QuestionTabsCard({ report, question }: { report: AiReport; question: Ai
                                     aria-selected={isSelected}
                                     onClick={() => setSelected(index)}
                                     className={clsx(
-                                        'tw-flex tw-items-center tw-justify-between tw-gap-3 tw-rounded-md tw-border tw-px-4 tw-py-3 tw-text-left tw-transition-colors',
+                                        'tw-flex tw-items-center tw-justify-between tw-gap-3 tw-rounded-inner tw-border tw-px-4 tw-py-3 tw-text-left tw-transition-colors',
                                         isSelected
                                             ? 'tw-border-cyan-400 tw-bg-cyan-50 dark:tw-bg-slate-800'
                                             : 'tw-border-slate-200 dark:tw-border-slate-800 hover:tw-bg-slate-50 dark:hover:tw-bg-slate-800'
@@ -509,7 +522,7 @@ function QuestionTabsCard({ report, question }: { report: AiReport; question: Ai
 
                 <Card.Body variant="secondary" className="tw-col-span-2 tw-py-6 tw-flex tw-flex-col tw-gap-4" role="tabpanel">
                     <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
-                        <p className="tw-flex tw-items-center tw-gap-2 tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-text-base">
+                        <p className="tw-flex tw-items-center tw-gap-2 tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-text-base">
                             <i className="fa-solid fa-sparkles tw-text-blue-500"></i>
                             {engine}’s answer
                         </p>
@@ -559,11 +572,11 @@ function QuestionTopTabsCard({
                 {numbered && <NumberCircle number={number} className="!tw-bg-cyan-50 dark:!tw-bg-slate-900" />}
                 <div className={clsx('tw-flex tw-flex-1 tw-flex-col tw-gap-6', !tabsBelow && 'lg:tw-flex-row lg:tw-items-end lg:tw-justify-between')}>
                     <div className="tw-space-y-3">
-                        <p className={clsx('tw-text-xl', dark ? 'tw-text-white' : 'tw-text-slate-600 dark:tw-text-slate-400')}>
+                        <p className={clsx('tw-text-xl', dark ? 'tw-text-white' : 'tw-text-slate-600 dark:tw-text-slate-300')}>
                             <QuestionText report={report} text={question.text} onDark={dark} />
                         </p>
                         {!tabsBelow && (
-                            <p className="tw-inline-flex tw-items-center tw-gap-2 tw-text-sm tw-text-slate-500 dark:tw-text-slate-400">
+                            <p className="tw-inline-flex tw-items-center tw-gap-2 tw-text-sm tw-text-slate-500 dark:tw-text-slate-300">
                                 <i className={clsx('fa-solid', GROUP_NOTE[question.group].icon)}></i>
                                 {GROUP_NOTE[question.group].text}
                             </p>
@@ -584,7 +597,7 @@ function QuestionTopTabsCard({
                                     onClick={() => setSelected(index)}
                                     title={tabsBelow ? itemStatus.label : undefined}
                                     className={clsx(
-                                        'tw-flex tw-rounded-md tw-px-4 tw-text-left tw-transition-colors',
+                                        'tw-flex tw-rounded-inner tw-px-4 tw-text-left tw-transition-colors',
                                         // Iteration C: no border; the selected tab shows by its fill alone
                                         tabsBelow
                                             ? 'tw-items-center tw-gap-2 tw-py-2 tw-text-sm !tw-border-0'
@@ -645,7 +658,7 @@ function QuestionTopTabsCard({
             >
                 {!isFlat && (
                     <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
-                        <p className="tw-flex tw-items-center tw-gap-2 tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-text-base">
+                        <p className="tw-flex tw-items-center tw-gap-2 tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-text-base">
                             <i className="fa-solid fa-sparkles tw-text-blue-500"></i>
                             {engine}’s answer
                         </p>
@@ -666,7 +679,7 @@ function QuestionColumnsCard({ report, question }: { report: AiReport; question:
     return (
         <Card.Container className="tw-overflow-hidden">
             <div className="tw-p-6 tw-space-y-3">
-                <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-400">
+                <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-300">
                     <QuestionText report={report} text={question.text} />
                 </p>
             </div>
@@ -678,7 +691,7 @@ function QuestionColumnsCard({ report, question }: { report: AiReport; question:
                     return (
                         <div key={answer.answerId} className="tw-flex tw-flex-col tw-gap-4">
                             <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
-                                <p className="tw-flex tw-items-center tw-gap-2 tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-text-base">
+                                <p className="tw-flex tw-items-center tw-gap-2 tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-text-base">
                                     <i aria-hidden title={status.label} className={clsx('fa-solid', TONES[status.tone].icon, TONE_ICON_COLOR[status.tone])}></i>
                                     <span className="tw-sr-only">{status.label}: </span>
                                     {aiEngineNames[answer.engine]}
@@ -726,10 +739,10 @@ function QuestionList({ report, questions }: { report: AiReport; questions: AiQu
                 {questions.map((question) => (
                     <li key={question.qid} className="tw-p-6">
                         <div className="tw-space-y-2">
-                            <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-400">
+                            <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-300">
                                 <QuestionText report={report} text={question.text} />
                             </p>
-                            <p className="tw-inline-flex tw-items-center tw-gap-2 tw-text-sm tw-text-slate-500 dark:tw-text-slate-400">
+                            <p className="tw-inline-flex tw-items-center tw-gap-2 tw-text-sm tw-text-slate-500 dark:tw-text-slate-300">
                                 <i className={clsx('fa-solid', GROUP_NOTE[question.group].icon)}></i>
                                 {GROUP_NOTE[question.group].text}
                             </p>
@@ -750,7 +763,7 @@ function QuestionList({ report, questions }: { report: AiReport; questions: AiQu
 function QuestionAnswersCard({ report, question, service }: { report: AiReport; question: AiQuestion; service: ServiceFilter }) {
     return (
         <Card.Container data-question className="tw-p-6 tw-gap-6">
-            <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-400">
+            <p className="tw-text-xl tw-text-slate-600 dark:tw-text-slate-300">
                 <QuestionText report={report} text={question.text} />
             </p>
 
@@ -775,14 +788,27 @@ function QuestionAnswersCard({ report, question, service }: { report: AiReport; 
     )
 }
 
-/** Prototype: "Does AI Recommend You?" as one table, a row per question and a column per AI. On phones each AI gets its own line, with just the link icon. */
-function RecommendTable({ report, questions }: { report: AiReport; questions: AiQuestion[] }) {
+/** "13 of 15 mentioned you" */
+const countWins = (questions: AiQuestion[]) => {
+    const answers = questions.flatMap((question) => question.answers)
+    return `${answers.filter((answer) => answer.win).length} of ${answers.length} mentioned you`
+}
+
+/** Prototype: "Does AI Recommend You?" as one table, a row per question and a column per AI. On phones each AI gets its own line, with just the link icon.
+ * With several months, each one starts with its own heading row, which repeats the AI names so they stay in view on a long list. */
+function RecommendTable({ report, months, showMonths }: { report: AiReport; months: { month: MonthlyWins; questions: AiQuestion[] }[]; showMonths: boolean }) {
     const { engines } = report.run
 
     return (
         <Card.Container data-recommend-table className="tw-overflow-hidden">
             <table className="tw-block md:tw-table tw-w-full md:tw-table-fixed tw-text-left">
-                <thead className="tw-hidden md:tw-table-header-group tw-bg-slate-50 dark:tw-bg-slate-800 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300">
+                <thead
+                    className={clsx(
+                        'tw-hidden',
+                        !showMonths && 'md:tw-table-header-group',
+                        'tw-bg-slate-50 dark:tw-bg-slate-800 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300'
+                    )}
+                >
                     <tr>
                         <th scope="col" className="tw-py-3 tw-pl-6 tw-pr-4 tw-font-semibold">
                             Question
@@ -794,56 +820,75 @@ function RecommendTable({ report, questions }: { report: AiReport; questions: Ai
                         ))}
                     </tr>
                 </thead>
-                <tbody className="tw-block md:tw-table-row-group tw-divide-y tw-divide-slate-100 dark:tw-divide-slate-800">
-                    {questions.map((question) => (
-                        <tr key={question.qid} data-question className="tw-block tw-space-y-2 tw-p-6 md:tw-table-row">
-                            <th
-                                scope="row"
-                                className="tw-block md:tw-table-cell tw-pb-2 tw-font-normal tw-text-slate-600 dark:tw-text-slate-400 md:tw-py-4 md:tw-pl-6 md:tw-pr-4 md:tw-align-middle"
-                            >
-                                <QuestionText report={report} text={question.text} />
-                            </th>
-                            {engines.map((engine) => {
-                                const answer = question.answers.find((item) => item.engine === engine)
-                                if (!answer) return <td key={engine}></td>
-
-                                const { tone, label } = describeAnswer(question, answer)
-                                const result = report.wins.find((win) => win.answerId === answer.answerId)?.result
-                                const position = answer.position ? `Named ${ordinal(answer.position)}` : 'Named you'
-
-                                return (
-                                    <td key={engine} className="tw-flex tw-items-center tw-gap-3 md:tw-table-cell md:tw-px-4 md:tw-py-4 md:tw-align-middle">
-                                        <p className="tw-w-24 tw-shrink-0 tw-text-xs tw-text-slate-500 dark:tw-text-slate-400 md:tw-hidden">
-                                            {aiEngineNames[engine]}
-                                        </p>
-                                        <p
-                                            className={clsx(
-                                                'tw-flex tw-items-center tw-gap-1.5 md:tw-gap-2 tw-text-sm md:tw-text-base tw-font-semibold',
-                                                tone === 'good' ? 'tw-text-emerald-400' : tone === 'partial' ? 'tw-text-[#F7A643]' : 'tw-text-slate-500'
-                                            )}
-                                        >
-                                            <i aria-hidden className={clsx('fa-solid', tone === 'good' ? 'fa-trophy' : TONES[tone].icon)}></i>
-                                            <span>{tone === 'good' ? (result ?? position) : label}</span>
-                                        </p>
-                                        <SeeAnswerLink
-                                            picture={answer.picture}
-                                            engine={answer.engine}
-                                            question={question.text}
-                                            className="tw-ml-auto md:tw-ml-0 md:tw-mt-1 tw-shrink-0"
-                                            label={
-                                                <span>
-                                                    <span className="tw-sr-only md:tw-not-sr-only">
-                                                        See <span className="md:tw-sr-only lg:tw-not-sr-only">the real </span>answer
-                                                    </span>
-                                                </span>
-                                            }
-                                        />
+                {months.map(({ month, questions }) => (
+                    <tbody
+                        key={month.key}
+                        data-month={month.key}
+                        className="tw-block md:tw-table-row-group tw-divide-y tw-divide-slate-100 dark:tw-divide-slate-800"
+                    >
+                        {showMonths && (
+                            <tr className="tw-block md:tw-table-row tw-bg-slate-50 dark:tw-bg-slate-800 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300">
+                                <th scope="rowgroup" className="tw-block md:tw-table-cell tw-px-6 tw-py-3 md:tw-pr-4 tw-font-normal">
+                                    <span className="tw-mr-3 tw-text-base tw-font-semibold tw-text-slate-900 dark:tw-text-white">{month.longLabel}</span>
+                                    {countWins(questions)}
+                                    {month.isSample && <span className="tw-ml-3 tw-text-xs tw-text-slate-500 dark:tw-text-slate-300">Sample</span>}
+                                </th>
+                                {engines.map((engine) => (
+                                    <td key={engine} className="tw-hidden md:tw-table-cell tw-w-[19%] tw-px-4 tw-py-3 tw-font-semibold">
+                                        {aiEngineNames[engine]}
                                     </td>
-                                )
-                            })}
-                        </tr>
-                    ))}
-                </tbody>
+                                ))}
+                            </tr>
+                        )}
+                        {questions.map((question) => (
+                            <tr key={question.qid} data-question className="tw-block tw-space-y-2 tw-p-6 md:tw-table-row">
+                                <th
+                                    scope="row"
+                                    className="tw-block md:tw-table-cell tw-pb-2 tw-font-normal tw-text-slate-600 dark:tw-text-slate-300 md:tw-py-4 md:tw-pl-6 md:tw-pr-4 md:tw-align-middle"
+                                >
+                                    <QuestionText report={report} text={question.text} />
+                                </th>
+                                {engines.map((engine) => {
+                                    const answer = question.answers.find((item) => item.engine === engine)
+                                    if (!answer) return <td key={engine}></td>
+
+                                    const { tone, label } = describeAnswer(question, answer)
+                                    const result = report.wins.find((win) => win.answerId === answer.answerId)?.result
+
+                                    return (
+                                        <td key={engine} className="tw-flex tw-items-center tw-gap-2 md:tw-table-cell md:tw-px-4 md:tw-py-4 md:tw-align-middle">
+                                            <p className="tw-w-[88px] tw-shrink-0 tw-text-xs tw-text-slate-500 dark:tw-text-slate-300 md:tw-hidden">
+                                                {aiEngineNames[engine]}
+                                            </p>
+                                            <p
+                                                className={clsx(
+                                                    'tw-flex tw-items-center tw-gap-1.5 md:tw-gap-2 tw-text-sm md:tw-text-base tw-font-semibold',
+                                                    tone === 'good' ? 'tw-text-emerald-400' : tone === 'partial' ? 'tw-text-[#F7A643]' : 'tw-text-slate-500'
+                                                )}
+                                            >
+                                                <i aria-hidden className={clsx('fa-solid', TONES[tone].icon)}></i>
+                                                <span>{tone === 'good' ? (result ? getResultLabel(result) : 'Mentioned') : label}</span>
+                                            </p>
+                                            <SeeAnswerLink
+                                                picture={answer.picture}
+                                                engine={answer.engine}
+                                                question={question.text}
+                                                className="tw-ml-auto md:tw-ml-0 md:tw-mt-1 tw-shrink-0"
+                                                label={
+                                                    <span>
+                                                        <span className="tw-sr-only md:tw-not-sr-only">
+                                                            See <span className="md:tw-sr-only lg:tw-not-sr-only">the real </span>answer
+                                                        </span>
+                                                    </span>
+                                                }
+                                            />
+                                        </td>
+                                    )
+                                })}
+                            </tr>
+                        ))}
+                    </tbody>
+                ))}
             </table>
         </Card.Container>
     )
@@ -860,6 +905,8 @@ function QuestionSections({ report }: { report: AiReport }) {
     const months = getMonthlyWins(report).reverse()
     const [monthKey, setMonthKey] = useState(months[0].key)
     const [service, setService] = useState<ServiceFilter>('all')
+    // Only for "Does AI Recommend You?": a date tab lists every month in its range, and picking a month clears it
+    const [range, setRange] = useState<string | null>(null)
 
     const month = months.find(({ key }) => key === monthKey) ?? months[0]
     const questions = getQuestionsForMonth(report, month)
@@ -880,14 +927,47 @@ function QuestionSections({ report }: { report: AiReport }) {
         }
     }
 
+    // The list changes length completely with a date tab, so start it from the top if it's been scrolled
+    const showFromTop = (section: HTMLElement | null, update: () => void) => {
+        flushSync(update)
+        if (section && section.getBoundingClientRect().top < 0) section.scrollIntoView()
+    }
+
     const headerProps = (sectionId: string) => ({
         months,
         month,
-        engines: report.run.engines,
-        service,
         onMonthChange: (key: string) => keepPlace(document.getElementById(sectionId), () => setMonthKey(key)),
-        onServiceChange: (next: ServiceFilter) => keepPlace(document.getElementById(sectionId), () => setService(next)),
+        tabs: {
+            label: 'AI service',
+            items: [{ value: 'all', label: 'All' }, ...report.run.engines.map((engine) => ({ value: engine, label: aiEngineNames[engine] }))],
+            selected: service,
+            onSelect: (next: string) => keepPlace(document.getElementById(sectionId), () => setService(next as ServiceFilter)),
+        },
     })
+
+    const recommendSection = () => document.getElementById('recommend-questions')
+    const recommendHeaderProps = showRecommendCards()
+        ? headerProps('recommend-questions')
+        : {
+              months,
+              month: range ? null : month,
+              onMonthChange: (key: string) => {
+                  const update = () => {
+                      setMonthKey(key)
+                      setRange(null)
+                  }
+                  return range ? showFromTop(recommendSection(), update) : keepPlace(recommendSection(), update)
+              },
+              tabs: {
+                  label: 'Dates',
+                  items: dateRangeEntities
+                      .filter(({ value }) => PERIODS.includes(value))
+                      .map(({ value, labelByDevice }) => ({ value, label: labelByDevice.desktop })),
+                  selected: range,
+                  onSelect: (next: string) => showFromTop(recommendSection(), () => setRange(next)),
+              },
+          }
+    const recommendMonths = range ? filterMonths([...months].reverse(), range).reverse() : [month]
 
     return (
         <>
@@ -908,10 +988,9 @@ function QuestionSections({ report }: { report: AiReport }) {
             </section>
 
             {rotating.length > 0 && (
-                <section id="recommend-questions">
+                <section id="recommend-questions" className="tw-scroll-mt-[52px] xl:tw-scroll-mt-[60px]">
                     <QuestionsHeader
-                        {...headerProps('recommend-questions')}
-                        showServices={showRecommendCards()}
+                        {...recommendHeaderProps}
                         title="Does AI Recommend You?"
                         tooltip={{
                             title: 'Does AI Recommend You?',
@@ -925,7 +1004,14 @@ function QuestionSections({ report }: { report: AiReport }) {
                             ))}
                         </div>
                     ) : (
-                        <RecommendTable report={report} questions={rotating} />
+                        <RecommendTable
+                            report={report}
+                            showMonths={range !== null}
+                            months={recommendMonths.map((item) => ({
+                                month: item,
+                                questions: getQuestionsForMonth(report, item).filter((question) => question.kind === 'open'),
+                            }))}
+                        />
                     )}
                 </section>
             )}
@@ -1015,6 +1101,9 @@ function useReport() {
  * Page
  * ---------------------------------------------------------------------------------------------- */
 
+/** Prototype: the By the Numbers chart is hidden for now; add ?chart=show to the address to see it */
+const showNumbersChart = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('chart') === 'show'
+
 /**
  * Prototype: two versions of the page.
  * - "explore" (/test/ai-report): the first version, one question card style per question, to compare
@@ -1046,7 +1135,7 @@ function Content({ version }: { version: PageVersion }) {
                 text: `We asked ChatGPT, Gemini and Google AI Mode ${report.questions.length} questions about your business. A win means the AI had your details right, or recommended you to someone looking for your kind of work.`,
             },
             { title: 'Knew You', text: 'Answers where the AI had your business details right, like your services and the areas you serve.' },
-            { title: 'Recommended You', text: 'Answers where the AI named your business when someone asked for your kind of work nearby.' },
+            { title: 'Recommended You', text: 'Answers where the AI mentioned your business when someone asked for your kind of work nearby.' },
         ],
     }
 
@@ -1054,13 +1143,12 @@ function Content({ version }: { version: PageVersion }) {
         <div className="tw-space-y-16">
             <Overview report={report} version={version} />
 
-            {version === 'fresh' && <InPlace items={report.inPlace} />}
+            {version === 'fresh' && <WorkSection inPlace={report.inPlace} activity={getActivity(report)} />}
 
             {version !== 'fresh' && <SelectDateRange />}
 
-            {version === 'fresh' ? (
-                <WinsOverTime report={report} title="By the Numbers" tooltip={numbersTooltip} />
-            ) : (
+            {version === 'fresh' && showNumbersChart() && <WinsOverTime report={report} title="By the Numbers" tooltip={numbersTooltip} />}
+            {version !== 'fresh' && (
                 <Section.Container title="By the Numbers" tooltip={numbersTooltip}>
                     <Summary report={report} />
                 </Section.Container>
@@ -1100,6 +1188,8 @@ function Content({ version }: { version: PageVersion }) {
                     )}
                 </>
             )}
+
+            {version === 'fresh' && <CampaignAnalyticsBanner />}
         </div>
     )
 }

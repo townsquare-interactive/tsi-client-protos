@@ -158,5 +158,26 @@ export const getSamplePayload = (endpoint: string) => {
     return structuredClone(payload)
 }
 
+/**
+ * Where the ads showed: [town, impressions, clicks]. They add up to the Local Targeting summary totals.
+ * The page only shows the last 30 days, so the date is always a few days ago; a fixed one would make the section disappear.
+ */
+const adLocations: [string, number, number][] = [
+    ['Asheville', 48200, 2010],
+    ['Weaverville', 22600, 890],
+    ['Black Mountain', 19400, 742],
+    ['Arden', 17300, 668],
+    ['Fletcher', 15100, 561],
+    ['Swannanoa', 12900, 477],
+    ['Candler', 10400, 389],
+    ['Woodfin', 8266, 309],
+    ['Leicester', 6300, 224],
+    ['Fairview', 5000, 170],
+]
+
+const recentDay = new Date(Date.now() - 3 * 86_400_000).toISOString()
+
+const geo = adLocations.map(([city, impressions, geo_clicks]) => ({ id: city, city, state: 'NC', impressions, geo_clicks, day: recentDay, tactic: 'Local' }))
+
 /** Local Targeting reads from a GraphQL query instead of the reporting API. */
-export const sampleLocalTargeting = { data: { clientReporting: mockClientReporting } }
+export const sampleLocalTargeting = { data: { clientReporting: { ...mockClientReporting, geo } } }

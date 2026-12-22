@@ -23,7 +23,7 @@ export default function Keyword(props: KeywordProps) {
             )}
             <div className="tw-text-left">
                 <p className="tw-text-cyan-600 dark:tw-text-cyan-400 tw-font-semibold tw-text-xs lg:tw-text-base tw-leading-none">{title}</p>
-                <p className="tw-text-slate-600 dark:tw-text-slate-400 tw-text-2xs md:tw-text-xs tw-font-normal">
+                <p className="tw-text-slate-600 dark:tw-text-slate-300 tw-text-2xs md:tw-text-xs tw-font-normal">
                     {months === 1 ? `${months} Month` : `${months} Months`}
                 </p>
             </div>

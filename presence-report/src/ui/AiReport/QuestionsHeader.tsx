@@ -1,31 +1,36 @@
-// Prototype: sticky header for the question sections in v2. Title and help on the left, AI services and month on the right.
+// Prototype: sticky header for the question sections in v2. Title and help on the left, tabs and month on the right.
 import { Listbox } from '@headlessui/react'
 import clsx from 'clsx'
 import type { MonthlyWins } from '@/helpers/aiReport/monthlyWins'
-import { aiEngineNames, type AiEngineKey } from '@/types/aiReport'
+import type { AiEngineKey } from '@/types/aiReport'
 import StickyHeader, { type StickyHeaderProps } from './StickyHeader'
 
 export type ServiceFilter = AiEngineKey | 'all'
 
+export type HeaderTabs = {
+    /** Says what the tabs choose, for screen readers */
+    label: string
+    items: { value: string; label: string }[]
+    /** Null when no tab applies */
+    selected: string | null
+    onSelect: (value: string) => void
+}
+
 type QuestionsHeaderProps = StickyHeaderProps & {
     /** Newest first */
     months: MonthlyWins[]
-    month: MonthlyWins
+    /** Null when a date tab covers more than one month */
+    month: MonthlyWins | null
     onMonthChange: (key: string) => void
-    engines: AiEngineKey[]
-    service: ServiceFilter
-    /** Off when the section already shows every AI side by side */
-    showServices?: boolean
-    onServiceChange: (service: ServiceFilter) => void
+    tabs: HeaderTabs
 }
 
 const SampleTag = ({ onDark = false }: { onDark?: boolean }) => (
-    <span className={clsx('tw-text-xs tw-font-normal', onDark ? 'tw-text-slate-300' : 'tw-text-slate-500 dark:tw-text-slate-400')}>Sample</span>
+    <span className={clsx('tw-text-xs tw-font-normal', onDark ? 'tw-text-slate-300' : 'tw-text-slate-500 dark:tw-text-slate-300')}>Sample</span>
 )
 
 export default function QuestionsHeader(props: QuestionsHeaderProps) {
-    const { title, tooltip, months, month, onMonthChange, engines, service, showServices = true, onServiceChange } = props
-    const services: ServiceFilter[] = ['all', ...engines]
+    const { title, tooltip, months, month, onMonthChange, tabs } = props
 
     return (
         <StickyHeader title={title} tooltip={tooltip}>
@@ -40,18 +45,18 @@ export default function QuestionsHeader(props: QuestionsHeaderProps) {
                 return (
                     <>
                         {/* Far right on desktop, after the tabs. Below that the tabs need a full row, so the month sits up beside the title */}
-                        <Listbox value={month.key} onChange={onMonthChange} as="div" className="tw-relative tw-ml-auto lg:tw-ml-0 lg:tw-order-last">
+                        <Listbox value={month?.key ?? ''} onChange={onMonthChange} as="div" className="tw-relative tw-ml-auto lg:tw-ml-0 lg:tw-order-last">
                             <Listbox.Button
-                                aria-label={`Month: ${month.longLabel}`}
+                                aria-label={month ? `Month: ${month.longLabel}` : 'Select a month'}
                                 className={clsx(
                                     'tw-flex tw-items-center tw-gap-2 tw-whitespace-nowrap tw-rounded-md tw-border tw-border-transparent tw-px-1.5 sm:tw-px-3 tw-py-2 sm:tw-py-1.5 tw-text-sm sm:tw-text-[15px] sm:tw-leading-5 tw-font-semibold',
                                     idleColors
                                 )}
                             >
                                 {/* "Dec 2026" on phones, so it fits beside the title */}
-                                <span className="sm:tw-hidden">{month.longLabel.replace(/^(\w{3})\w*/, '$1')}</span>
-                                <span className="tw-hidden sm:tw-inline">{month.longLabel}</span>
-                                {month.isSample && (
+                                <span className="sm:tw-hidden">{month ? month.longLabel.replace(/^(\w{3})\w*/, '$1') : 'Month'}</span>
+                                <span className="tw-hidden sm:tw-inline">{month?.longLabel ?? 'Select Month'}</span>
+                                {month?.isSample && (
                                     <span className="tw-hidden sm:tw-inline">
                                         <SampleTag onDark={isStuck} />
                                     </span>
@@ -82,26 +87,24 @@ export default function QuestionsHeader(props: QuestionsHeaderProps) {
                         </Listbox>
 
                         {/* From sm up, the tabs and month match the chart's date bar (Button, tab size) */}
-                        {showServices && (
-                            <div className="tw-w-full lg:tw-w-auto">
-                                <div role="group" aria-label="AI service" className="-tw-mx-3 tw-flex tw-overflow-x-auto sm:tw-mx-0 sm:tw-gap-3">
-                                    {services.map((item) => (
-                                        <button
-                                            key={item}
-                                            type="button"
-                                            aria-pressed={item === service}
-                                            onClick={() => onServiceChange(item)}
-                                            className={clsx(
-                                                'tw-whitespace-nowrap tw-rounded-md tw-border tw-border-transparent tw-px-3 tw-py-2 sm:tw-py-1.5 tw-text-sm sm:tw-text-[15px] sm:tw-leading-5 tw-font-semibold',
-                                                item === service ? selectedColors : idleColors
-                                            )}
-                                        >
-                                            {item === 'all' ? 'All' : aiEngineNames[item]}
-                                        </button>
-                                    ))}
-                                </div>
+                        <div className="tw-w-full lg:tw-w-auto">
+                            <div role="group" aria-label={tabs.label} className="-tw-mx-3 tw-flex tw-overflow-x-auto sm:tw-mx-0 sm:tw-gap-3">
+                                {tabs.items.map(({ value, label }) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        aria-pressed={value === tabs.selected}
+                                        onClick={() => tabs.onSelect(value)}
+                                        className={clsx(
+                                            'tw-whitespace-nowrap tw-rounded-md tw-border tw-border-transparent tw-px-3 tw-py-2 sm:tw-py-1.5 tw-text-sm sm:tw-text-[15px] sm:tw-leading-5 tw-font-semibold',
+                                            value === tabs.selected ? selectedColors : idleColors
+                                        )}
+                                    >
+                                        {label}
+                                    </button>
+                                ))}
                             </div>
-                        )}
+                        </div>
                     </>
                 )
             }}

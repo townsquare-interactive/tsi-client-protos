@@ -13,7 +13,7 @@ export default function PerformanceMobile(props: PerformanceProps) {
 
     const barColor = getFillColor('#E2E8F0', '#1E293B')
     const gridLineColor = getFillColor('#1E293B', '#E2E8F0')
-    const xAxisLabelColor = getFillColor('#94A3B8', '#475569')
+    const xAxisLabelColor = getFillColor('#CBD5E1', '#475569')
 
     return (
         <div style={{ height: CHART_HEIGHT }} className="tw-w-full tw-pt-6">

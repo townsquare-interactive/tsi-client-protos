@@ -14,7 +14,7 @@ const RankColMobile = (props: RankColMobileProps) => {
     const page = normalizeRankValue(props.page)
 
     return (
-        <div className="tw-bg-slate-50 dark:tw-bg-slate-950 tw-p-2 tw-flex tw-justify-between tw-items-center tw-text-slate-600 dark:tw-text-slate-400 tw-font-semibold tw-rounded-sm">
+        <div className="tw-bg-slate-50 dark:tw-bg-slate-950 tw-p-2 tw-flex tw-justify-between tw-items-center tw-text-slate-600 dark:tw-text-slate-300 tw-font-semibold tw-rounded-sm">
             <p className="tw-text-3xs tw-font-normal">{title}</p>
 
             <div className="tw-flex tw-h-4 tw-gap-x-1 tw-text-3xs">

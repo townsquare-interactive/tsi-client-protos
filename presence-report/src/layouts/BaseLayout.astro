@@ -175,6 +175,16 @@ const isAgency = meta?.is_agency ?? false
         <meta name="generator" content={Astro.generator} />
         <script is:inline src="https://kit.fontawesome.com/c5f630c2f5.js" crossorigin="anonymous"></script>
         <title>TSI Reports Portal</title>
+        {/* Prototype: compare dark card colors with ?cards=current, ?cards=subtle or ?cards=strong. The choice follows you between pages. */}
+        <script is:inline>
+            try {
+                const cards = new URLSearchParams(location.search).get('cards') ?? sessionStorage.getItem('cards')
+                if (['current', 'subtle', 'strong'].includes(cards)) {
+                    sessionStorage.setItem('cards', cards)
+                    document.documentElement.dataset.cards = cards
+                }
+            } catch {}
+        </script>
     </head>
 
     <body

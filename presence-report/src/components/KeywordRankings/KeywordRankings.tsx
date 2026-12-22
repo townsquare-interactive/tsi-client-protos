@@ -22,7 +22,7 @@ export default function KeywordRankings(props: KeywordRankingsProps) {
                         type="text"
                         placeholder="Search Keywords"
                         value={searchQuery}
-                        className="tw-placeholder-slate-500 dark:tw-text-slate-400 tw-rounded tw-bg-transparent tw-text-sm tw-font-normal tw-ring-1 tw-ring-slate-200 dark:tw-ring-slate-800 focus:tw-ring-inset focus:tw-ring-cyan-600 focus:dark:tw-ring-cyan-400 tw-px-2.5 tw-w-full tw-h-full tw-outline-none"
+                        className="tw-placeholder-slate-500 dark:tw-text-slate-300 tw-rounded tw-bg-transparent tw-text-sm tw-font-normal tw-ring-1 tw-ring-slate-200 dark:tw-ring-slate-800 focus:tw-ring-inset focus:tw-ring-cyan-600 focus:dark:tw-ring-cyan-400 tw-px-2.5 tw-w-full tw-h-full tw-outline-none"
                         onChange={(event) => setSearchQuery(event.target.value)}
                     />
                     <i className="fa-solid fa-magnifying-glass tw-absolute tw-right-3 tw-inset-y-0 tw-my-auto tw-h-3.5 tw-text-slate-900 dark:tw-text-white"></i>

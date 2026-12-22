@@ -12,7 +12,7 @@ export type TableHeaderProps = {
 export default function TableHeader(props: TableHeaderProps) {
     const { header, hasIcon, iconColor, className } = props
     return (
-        <p className={`tw-text-xs md:tw-text-sm tw-tracking-wider tw-font-semibold tw-text-base-600 dark:tw-text-base-400 ${className}`}>
+        <p className={`tw-text-xs md:tw-text-sm tw-tracking-wider tw-font-semibold tw-text-base-600 dark:tw-text-base-300 ${className}`}>
             {hasIcon && (
                 <i
                     className={`fa-circle ${clsx('fa-fw tw-pr-1', {

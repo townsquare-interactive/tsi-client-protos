@@ -12,18 +12,20 @@ export default function Title(props: SectionTitleProps) {
     const { children, tooltip, meta } = props
 
     return (
-        <div className="tw-flex tw-justify-between tw-items-center tw-mb-3">
-            <div className="tw-flex tw-flex-wrap tw-items-baseline tw-gap-x-3 tw-gap-y-1">
-                <h3 className="tw-font-medium tw-text-xl tw-text-slate-600 dark:tw-text-slate-400">{children}</h3>
-                {meta && <p className="tw-text-sm tw-text-slate-500 dark:tw-text-slate-400">{meta}</p>}
+        // Prototype: matches the AI Report section headers, with help beside the title instead of at the far right
+        <div className="tw-mb-6 tw-flex tw-flex-wrap tw-items-center tw-gap-x-3 tw-gap-y-1">
+            <div className="tw-flex tw-items-center tw-gap-x-3">
+                <h3 className="tw-text-lg sm:tw-text-xl tw-font-medium tw-text-slate-600 dark:tw-text-slate-300">{children}</h3>
+
+                {tooltip && (
+                    <>
+                        <Tooltip.Desktop className="tw-hidden md:tw-block" tooltip={tooltip} />
+                        <Tooltip.Mobile className="md:tw-hidden" tooltip={tooltip} />
+                    </>
+                )}
             </div>
 
-            {tooltip && (
-                <>
-                    <Tooltip.Desktop className="tw-hidden md:tw-block" tooltip={tooltip} />
-                    <Tooltip.Mobile className="md:tw-hidden" tooltip={tooltip} />
-                </>
-            )}
+            {meta && <p className="tw-text-sm tw-text-slate-500 dark:tw-text-slate-300">{meta}</p>}
         </div>
     )
 }

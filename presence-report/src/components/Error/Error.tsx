@@ -15,7 +15,7 @@ export default function Error(props: ErrorEntity) {
         <div className="tw-p-12 tw-rounded-md tw-border tw-border-slate-300 dark:tw-border-slate-600 tw-bg-white dark:tw-bg-slate-900 tw-max-w-[970px] tw-m-auto tw-flex tw-flex-col lg:tw-flex-row tw-gap-6 tw-items-start">
             <i className="fa-solid fa-face-monocle tw-text-orange-500 tw-basis-12 tw-h-12 tw-grow-0 tw-shrink-0"></i>
 
-            <div className="tw-flex tw-flex-1 tw-flex-col tw-text-slate-600 dark:tw-text-slate-400">
+            <div className="tw-flex tw-flex-1 tw-flex-col tw-text-slate-600 dark:tw-text-slate-300">
                 <p className="tw-text-4xl tw-font-bold tw-text-slate-900 dark:tw-text-slate-100">{title}</p>
                 <p
                     className="tw-mt-2 tw-text-2xl [&>a]:tw-text-cyan-600 dark:[&>a]:tw-text-cyan-400"

@@ -59,13 +59,13 @@ export default function KeywordRankingsMobile(props: KeywordRankingsMobileProps)
                             </div>
                         </div>
 
-                        <div className="tw-mt-3 tw-text-slate-600 dark:tw-text-slate-400 tw-px-2 tw-py-1 tw-flex tw-items-center tw-justify-between">
+                        <div className="tw-mt-3 tw-text-slate-600 dark:tw-text-slate-300 tw-px-2 tw-py-1 tw-flex tw-items-center tw-justify-between">
                             <p className="tw-text-3xs">Map Rank</p>
                             <p className="tw-text-2xs tw-font-semibold">{entity.map ?? '-'}</p>
                         </div>
 
                         {features.enableBrightlocalMsvRequestFE && (
-                            <div className="tw-mt-3 tw-text-slate-600 dark:tw-text-slate-400 tw-px-2 tw-py-1 tw-flex tw-items-center tw-justify-between">
+                            <div className="tw-mt-3 tw-text-slate-600 dark:tw-text-slate-300 tw-px-2 tw-py-1 tw-flex tw-items-center tw-justify-between">
                                 <p className="tw-text-3xs">Search Volume</p>
 
                                 <p className="tw-text-2xs tw-font-semibold">

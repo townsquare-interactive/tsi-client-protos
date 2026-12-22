@@ -4,6 +4,6 @@
 
 @media (prefers-color-scheme: dark) {
     .tooltip-header-bg {
-        background-color: #334155;
+        background-color: rgb(var(--slate-700));
     }
 }

@@ -101,7 +101,8 @@ export function getQuestionsForMonth(report: AiReport, month: MonthlyWins): AiQu
                 ...answer,
                 answerId: `${month.key}:${answer.answerId}`,
                 win,
-                named: win || answer.named,
+                // Being mentioned is the win for these, so a lost one can't still count as mentioned
+                named: win || (question.kind !== 'open' && answer.named),
                 position: win ? answer.position : null,
                 picture: null,
                 said: undefined,

@@ -15,7 +15,7 @@ export default function MarketingCardStatsItem(props: MarketingCardStatsItemProp
 
     return (
         <div
-            className="tw-py-1 md:tw-py-3 tw-flex tw-flex-row tw-flex-1 tw-justify-between tw-items-end tw-text-slate-600 dark:tw-text-slate-400"
+            className="tw-py-1 md:tw-py-3 tw-flex tw-flex-row tw-flex-1 tw-justify-between tw-items-end tw-text-slate-600 dark:tw-text-slate-300"
             aria-label={getAriaLabel(label, normalizedValue)}
         >
             <div className="tw-flex tw-items-start tw-flex-col tw-gap-1">
