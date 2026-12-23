@@ -6,7 +6,7 @@ import type { ClientReportingDevice } from '@/ui/LocalTargeting/hooks/useGetLoca
 
 const colors = [
     { dark: '#30B4CB', light: '#30B4CB' },
-    { dark: '#F1F5F9', light: '#0F172A' },
+    { dark: 'rgb(var(--slate-100))', light: '#0F172A' },
     { dark: '#FCD34D', light: '#FCD34D' },
 ]
 

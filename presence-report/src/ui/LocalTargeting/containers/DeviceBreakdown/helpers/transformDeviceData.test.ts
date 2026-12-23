@@ -507,7 +507,7 @@ describe('transformDeviceData', () => {
 
             expect(result).toHaveLength(3)
             expect(result[0].color).toEqual({ dark: '#30B4CB', light: '#30B4CB' })
-            expect(result[1].color).toEqual({ dark: '#F1F5F9', light: '#0F172A' })
+            expect(result[1].color).toEqual({ dark: 'rgb(var(--slate-100))', light: '#0F172A' })
             expect(result[2].color).toEqual({ dark: '#FCD34D', light: '#FCD34D' })
         })
 
@@ -606,7 +606,7 @@ describe('transformDeviceData', () => {
 
             expect(result).toHaveLength(4)
             expect(result[0].color).toEqual({ dark: '#30B4CB', light: '#30B4CB' })
-            expect(result[1].color).toEqual({ dark: '#F1F5F9', light: '#0F172A' })
+            expect(result[1].color).toEqual({ dark: 'rgb(var(--slate-100))', light: '#0F172A' })
             expect(result[2].color).toEqual({ dark: '#FCD34D', light: '#FCD34D' })
             expect(result[3].color).toEqual({ dark: '#FCD34D', light: '#FCD34D' }) // Uses last color
         })

@@ -42,7 +42,7 @@ describe('extractSearchKeywordByRankEntities', () => {
                 rank: '11-20',
                 color: {
                     light: '#0F172A',
-                    dark: '#F1F5F9',
+                    dark: 'rgb(var(--slate-100))',
                 },
                 searchVolume: 200,
             },
@@ -86,7 +86,7 @@ describe('extractSearchKeywordByRankEntities', () => {
                 rank: '11-20',
                 color: {
                     light: '#0F172A',
-                    dark: '#F1F5F9',
+                    dark: 'rgb(var(--slate-100))',
                 },
                 searchVolume: 300,
             },
@@ -126,7 +126,7 @@ describe('extractSearchKeywordByRankEntities', () => {
                 rank: '51+',
                 color: {
                     light: '#94A3B8',
-                    dark: '#475569',
+                    dark: 'rgb(var(--slate-600))',
                 },
                 searchVolume: 1000,
             },
@@ -160,7 +160,7 @@ describe('extractSearchKeywordByRankEntities', () => {
                 rank: '11-20',
                 color: {
                     light: '#0F172A',
-                    dark: '#F1F5F9',
+                    dark: 'rgb(var(--slate-100))',
                 },
                 searchVolume: 100,
             },
@@ -200,7 +200,7 @@ describe('extractSearchKeywordByRankEntities', () => {
                 rank: '51+',
                 color: {
                     light: '#94A3B8',
-                    dark: '#475569',
+                    dark: 'rgb(var(--slate-600))',
                 },
                 searchVolume: 100,
             },
@@ -253,7 +253,7 @@ describe('extractSearchKeywordByRankEntities', () => {
                 rank: '11-20',
                 color: {
                     light: '#0F172A',
-                    dark: '#F1F5F9',
+                    dark: 'rgb(var(--slate-100))',
                 },
                 searchVolume: 100,
             },
@@ -293,7 +293,7 @@ describe('extractSearchKeywordByRankEntities', () => {
                 rank: '51+',
                 color: {
                     light: '#94A3B8',
-                    dark: '#475569',
+                    dark: 'rgb(var(--slate-600))',
                 },
                 searchVolume: 300,
             },

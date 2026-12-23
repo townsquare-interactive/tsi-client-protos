@@ -11,7 +11,7 @@ const colors: Color[] = [
     },
     {
         light: '#0F172A',
-        dark: '#F1F5F9',
+        dark: 'rgb(var(--slate-100))',
     },
     {
         light: '#06A1BC',
@@ -27,7 +27,7 @@ const colors: Color[] = [
     },
     {
         light: '#94A3B8',
-        dark: '#475569',
+        dark: 'rgb(var(--slate-600))',
     },
     {
         light: '#F0B801',

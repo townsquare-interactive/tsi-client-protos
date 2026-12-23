@@ -11,9 +11,10 @@ export default function PerformanceMobile(props: PerformanceProps) {
     const { data, activeTooltipIndex } = props
     const CHART_HEIGHT = 400
 
-    const barColor = getFillColor('#E2E8F0', '#1E293B')
-    const gridLineColor = getFillColor('#1E293B', '#E2E8F0')
-    const xAxisLabelColor = getFillColor('#CBD5E1', '#475569')
+    // Prototype: the dark mode grays follow the slates in global.css
+    const barColor = getFillColor('rgb(var(--slate-200))', '#1E293B')
+    const gridLineColor = getFillColor('rgb(var(--slate-800))', '#E2E8F0')
+    const xAxisLabelColor = getFillColor('rgb(var(--slate-300))', '#475569')
 
     return (
         <div style={{ height: CHART_HEIGHT }} className="tw-w-full tw-pt-6">

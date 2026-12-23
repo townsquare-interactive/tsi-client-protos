@@ -52,8 +52,14 @@
     font-variant: normal;
 }
 
-/* Prototype: dark slate shades. Light mode, and dark mode with ?cards=current, use Tailwind's own values. */
+/* Prototype: slate shades. Light mode, and dark mode with ?cards=current, use Tailwind's own values. */
 :root {
+    --slate-50: 248 250 252;
+    --slate-100: 241 245 249;
+    --slate-200: 226 232 240;
+    --slate-300: 203 213 225;
+    --slate-400: 148 163 184;
+    --slate-500: 100 116 139;
     --slate-600: 71 85 105;
     --slate-700: 51 65 85;
     --slate-800: 30 41 59;
@@ -62,8 +68,15 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    /* Same hue as the page background (#0a1635), a little lighter, so cards stand out */
+    /* Same hue as the page background (#0a1635), a little lighter, so cards stand out.
+       50 to 500 keep Tailwind's lightness, with the same hue and doubled chroma as 600 to 800 */
     :root:not([data-cards='current']) {
+        --slate-50: 248 250 255;
+        --slate-100: 240 245 254;
+        --slate-200: 223 232 249;
+        --slate-300: 199 212 239;
+        --slate-400: 141 161 206;
+        --slate-500: 92 114 163;
         --slate-600: 67 86 129;
         --slate-700: 45 63 107;
         --slate-800: 30 46 87;
@@ -80,11 +93,14 @@
     }
 }
 
+/* Prototype: the clouds (and dark mode's stars) are mirrored copies, so the intro text on the left sits on the plainer side.
+   They also sit 40px higher.
+   For the original, drop "-flipped" and "-40px" from the two lines below */
 body {
     display: flex;
     flex-direction: column;
     background:
-        url('/images/report-bkg-clouds-light.png') repeat-x center top,
+        url('/images/report-bkg-clouds-light-flipped.png') repeat-x center top -40px,
         url('/images/report-bkg-city-light.png') no-repeat center bottom -400px,
         #c8f8ff;
     min-height: 2000px;
@@ -101,7 +117,7 @@ body.agency {
 @media (prefers-color-scheme: dark) {
     body {
         background:
-            url('/images/report-bkg-clouds-dark.png') repeat-x center top,
+            url('/images/report-bkg-clouds-dark-flipped.png') repeat-x center top -40px,
             url('/images/report-bkg-city-dark.png') no-repeat center bottom -400px,
             #0a1635;
     }

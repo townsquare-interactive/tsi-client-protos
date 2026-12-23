@@ -1,11 +1,8 @@
 import colors from 'tailwindcss/colors'
 import defaultTheme from 'tailwindcss/defaultTheme'
 
-// Prototype: the darkest slates are set in src/styles/global.css, so dark mode cards can lean towards the page background's blue
-const slate = { ...colors.slate }
-for (const shade of [600, 700, 800, 900, 950]) {
-    slate[shade] = `rgb(var(--slate-${shade}) / <alpha-value>)`
-}
+// Prototype: the slates are set in src/styles/global.css, so in dark mode they can lean towards the page background's blue
+const slate = Object.fromEntries(Object.keys(colors.slate).map((shade) => [shade, `rgb(var(--slate-${shade}) / <alpha-value>)`]))
 
 /** @type {import('tailwindcss').Config} */
 export default {

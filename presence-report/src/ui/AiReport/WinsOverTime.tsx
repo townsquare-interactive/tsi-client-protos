@@ -58,7 +58,7 @@ export default function WinsOverTime({ report, title, tooltip }: StickyHeaderPro
     const chartData = months.map((month) => ({ ...month, fillOpacity: activeKey && activeKey !== month.key ? 0.35 : 1 }))
 
     const gridColor = getFillColor('rgb(var(--slate-800))', '#E2E8F0')
-    const labelColor = getFillColor('#CBD5E1', '#475569')
+    const labelColor = getFillColor('rgb(var(--slate-300))', '#475569')
     const gapColor = getFillColor('rgb(var(--slate-900))', '#FFFFFF')
 
     const headerCell = 'tw-sticky tw-top-0 tw-bg-slate-50 dark:tw-bg-slate-800 tw-px-4 tw-py-3 tw-font-semibold tw-whitespace-nowrap'
