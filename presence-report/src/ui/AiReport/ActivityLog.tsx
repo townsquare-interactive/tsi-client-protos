@@ -233,6 +233,33 @@ function Pager({ count, current, onStep, onPick }: { count: number; current: num
     )
 }
 
+/** Parked: the pill with arrows and dots under the card. Set to true to bring it back */
+const SHOW_PAGER_BELOW_CARD = false
+
+/** Arrows, then a "1 of 3" count, inside the card. The arrows match JumpButton, which shares the row */
+function CardPager({ count, current, onStep }: { count: number; current: number; onStep: (by: 1 | -1) => void }) {
+    const arrow = (label: string, icon: string, by: 1 | -1) => (
+        <button
+            type="button"
+            aria-label={label}
+            onClick={() => onStep(by)}
+            className="tw-flex tw-h-8 tw-w-8 tw-items-center tw-justify-center tw-rounded-md tw-bg-white dark:tw-bg-slate-700 tw-text-xs tw-text-slate-700 dark:tw-text-white tw-transition-colors hover:tw-bg-cyan-100 dark:hover:tw-bg-slate-600"
+        >
+            <i className={clsx('fa-solid', icon)}></i>
+        </button>
+    )
+
+    return (
+        <div className="tw-flex tw-items-center tw-gap-1.5">
+            {arrow('Previous update', 'fa-chevron-left', -1)}
+            {arrow('Next update', 'fa-chevron-right', 1)}
+            <p aria-live="polite" className="tw-ml-1 tw-whitespace-nowrap tw-text-sm tw-tabular-nums tw-text-slate-600 dark:tw-text-slate-300">
+                {current + 1} of {count}
+            </p>
+        </div>
+    )
+}
+
 /** The invisible "before" makes a card at least 3:4, and lets long content make it taller (aspect-ratio wouldn't) */
 const AT_LEAST_3_4 = "tw-grid tw-grid-cols-1 before:tw-pb-[133.333%] before:tw-content-[''] before:[grid-area:1/1]"
 
@@ -286,14 +313,17 @@ function FadingCard({ items }: { items: AiWorkItem[] }) {
                         ))}
                     </ul>
 
-                    {/* Down to What We're Working On. It stays put while the content fades */}
-                    <JumpButton href="#all-activity" className="tw-mt-4 tw-self-end">
-                        See all activity
-                    </JumpButton>
+                    {/* This row stays put while the content fades. The button goes down to What We're Working On */}
+                    <div className="tw-relative tw-mt-4 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2">
+                        {count > 1 && <CardPager count={count} current={current} onStep={step} />}
+                        <JumpButton href="#all-activity" className="tw-ml-auto tw-whitespace-nowrap">
+                            See all activity
+                        </JumpButton>
+                    </div>
                 </div>
             </div>
 
-            {count > 1 && <Pager count={count} current={current} onStep={step} onPick={setCurrent} />}
+            {SHOW_PAGER_BELOW_CARD && count > 1 && <Pager count={count} current={current} onStep={step} onPick={setCurrent} />}
         </>
     )
 }

@@ -1,4 +1,4 @@
-// Prototype: "In Place for You Today" (one third) beside a larger, scrolling "What We're Working On" (two thirds).
+// Prototype: "What We’ve Done So Far" (one third) beside a larger, scrolling "What We're Working On" (two thirds).
 import { useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import type { AiWorkItem } from '@/types/aiReport'
@@ -103,10 +103,10 @@ export default function WorkSection({ inPlace, activity }: { inPlace: string[]; 
                 <section className={clsx('tw-flex tw-flex-col', !hasActivity && 'lg:tw-col-span-3')}>
                     <StickyHeader
                         sticky={false}
-                        title="In Place for You Today"
+                        title="What We’ve Done So Far"
                         tooltip={{
-                            title: 'In Place for You Today',
-                            content: [{ text: 'The work we’ve done for you so far that helps people and AI find your business.' }],
+                            title: 'What We’ve Done So Far',
+                            content: [{ text: 'Work that helps people and AI find your business.' }],
                         }}
                     />
                     <div

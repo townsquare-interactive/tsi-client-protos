@@ -1108,6 +1108,19 @@ const showNumbersChart = () => typeof window !== 'undefined' && new URLSearchPar
  */
 type PageVersion = 'explore' | 'fresh'
 
+/** Sets the intro apart from the report below: a full-width line, with a shade above it that fades in from nothing */
+function IntroShade({ children }: { children: ReactNode }) {
+    return (
+        <div className="tw-relative tw-pb-16">
+            <div
+                aria-hidden
+                className="tw-pointer-events-none tw-absolute tw-bottom-0 tw-left-1/2 tw-h-64 tw-w-screen -tw-translate-x-1/2 tw-border-b tw-border-cyan-800/20 dark:tw-border-slate-700 tw-bg-gradient-to-b tw-from-transparent tw-to-cyan-700/[0.12] dark:tw-to-black/40"
+            ></div>
+            <div className="tw-relative">{children}</div>
+        </div>
+    )
+}
+
 function Content({ version }: { version: PageVersion }) {
     const { data } = useReport()
 
@@ -1138,7 +1151,9 @@ function Content({ version }: { version: PageVersion }) {
 
     return (
         <div className="tw-space-y-16">
-            <Overview report={report} version={version} />
+            <IntroShade>
+                <Overview report={report} version={version} />
+            </IntroShade>
 
             {version === 'fresh' && <WorkSection inPlace={report.inPlace} activity={getActivity(report)} />}
 
