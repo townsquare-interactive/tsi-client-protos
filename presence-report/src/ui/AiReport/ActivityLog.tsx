@@ -100,7 +100,7 @@ const CARD_ICON = 'tw-bg-[#0a1635] dark:tw-bg-slate-900 tw-text-slate-400'
 const keepTogether = (text: string) => text.replace(/(\d)-(?=\w)/g, '$1-\u2060')
 
 /** The icon and the date share the status color */
-function StatusDate({ item, className }: { item: AiWorkItem; className: string }) {
+export function StatusDate({ item, className }: { item: AiWorkItem; className: string }) {
     const isDone = item.status === 'live'
 
     return (
@@ -114,9 +114,17 @@ function StatusDate({ item, className }: { item: AiWorkItem; className: string }
             <span aria-hidden className="tw-text-[0.857em]">
                 <i className={clsx('fa-solid', isDone ? 'fa-circle-check' : 'fa-clock')}></i>
             </span>
-            <span className="tw-sr-only">{isDone ? 'Done: ' : 'Coming up: '}</span>
             {/* A scheduled step can be running late; a past date would read as a mistake, so it shows TBD */}
-            {!isDone && isLate(item) ? 'TBD' : <time dateTime={item.date}>{formatDate(item.date)}</time>}
+            {!isDone && isLate(item) ? (
+                <span>
+                    <span className="tw-sr-only">Coming up: </span>TBD
+                </span>
+            ) : (
+                <span>
+                    <time dateTime={item.date}>{formatDate(item.date)}</time>
+                    {isDone ? ' completed' : ' scheduled'}
+                </span>
+            )}
         </p>
     )
 }
@@ -236,14 +244,14 @@ function Pager({ count, current, onStep, onPick }: { count: number; current: num
 /** Parked: the pill with arrows and dots under the card. Set to true to bring it back */
 const SHOW_PAGER_BELOW_CARD = false
 
-/** Arrows, then a "1 of 3" count, inside the card. The arrows match JumpButton, which shares the row */
+/** Arrows, then a "1 of 3" count, inside the card. The arrows are see-through circles, so they stay quieter than JumpButton, which shares the row */
 function CardPager({ count, current, onStep }: { count: number; current: number; onStep: (by: 1 | -1) => void }) {
     const arrow = (label: string, icon: string, by: 1 | -1) => (
         <button
             type="button"
             aria-label={label}
             onClick={() => onStep(by)}
-            className="tw-flex tw-h-8 tw-w-8 tw-items-center tw-justify-center tw-rounded-md tw-bg-white dark:tw-bg-slate-700 tw-text-xs tw-text-slate-700 dark:tw-text-white tw-transition-colors hover:tw-bg-cyan-100 dark:hover:tw-bg-slate-600"
+            className="tw-flex tw-h-8 tw-w-8 tw-items-center tw-justify-center tw-rounded-full tw-bg-cyan-900/[0.08] dark:tw-bg-slate-400/20 tw-text-xs tw-text-slate-700 dark:tw-text-white tw-transition-colors hover:tw-bg-cyan-900/[0.16] dark:hover:tw-bg-slate-400/30"
         >
             <i className={clsx('fa-solid', icon)}></i>
         </button>
@@ -263,12 +271,12 @@ function CardPager({ count, current, onStep }: { count: number; current: number;
 /** The invisible "before" makes a card at least 3:4, and lets long content make it taller (aspect-ratio wouldn't) */
 const AT_LEAST_3_4 = "tw-grid tw-grid-cols-1 before:tw-pb-[133.333%] before:tw-content-[''] before:[grid-area:1/1]"
 
-/** Plain circles rising from the card's lower right corner. Close to the card's own color, so the text on top stays easy to read */
+/** Plain overlapping circles rising from the card's lower right corner. Close to the card's own color, so the text on top stays easy to read */
 const CardShapes = () => (
     <svg aria-hidden viewBox="0 0 360 360" className="tw-pointer-events-none tw-absolute tw-bottom-0 tw-right-0 tw-w-full">
         <circle cx="310" cy="330" r="200" className="tw-fill-cyan-100/50 dark:tw-fill-slate-900/50" />
         <circle cx="360" cy="250" r="110" className="tw-fill-cyan-200/25 dark:tw-fill-slate-800/50" />
-        <circle cx="176" cy="152" r="18" className="tw-fill-cyan-200/40 dark:tw-fill-slate-800/70" />
+        <circle cx="215" cy="400" r="140" className="tw-fill-cyan-200/25 dark:tw-fill-slate-800/40" />
     </svg>
 )
 
@@ -313,7 +321,7 @@ function FadingCard({ items }: { items: AiWorkItem[] }) {
                         ))}
                     </ul>
 
-                    {/* This row stays put while the content fades. The button goes down to What We're Working On */}
+                    {/* This row stays put while the content fades. The button goes down to the full list in WorkSection */}
                     <div className="tw-relative tw-mt-4 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2">
                         {count > 1 && <CardPager count={count} current={current} onStep={step} />}
                         <JumpButton href="#all-activity" className="tw-ml-auto tw-whitespace-nowrap">
@@ -419,7 +427,7 @@ export default function ActivityLog({ items, month }: { items: AiWorkItem[]; mon
         <section data-activity-log className="tw-mx-auto tw-w-full tw-min-w-0 tw-max-w-[360px] md:tw-max-w-[320px] lg:tw-max-w-[360px]">
             {/* Same style as the "Your AI Report" line beside it, with a short month ("Dec 2026") */}
             <h3 className="tw-mb-4 tw-text-sm tw-font-semibold tw-uppercase tw-tracking-wide tw-text-cyan-700 dark:tw-text-cyan-300">
-                Your Content Updates • {month.replace(/^(\w{3})\w*/, '$1')}
+                What TSI Did for You • {month.replace(/^(\w{3})\w*/, '$1')}
             </h3>
 
             {showGrouped() ? <SlidingCards items={items} /> : <FadingCard items={items} />}
