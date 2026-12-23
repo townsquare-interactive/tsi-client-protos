@@ -88,7 +88,7 @@ export default function QuestionsHeader(props: QuestionsHeaderProps) {
 
                         {/* From sm up, the tabs and month match the chart's date bar (Button, tab size) */}
                         <div className="tw-w-full lg:tw-w-auto">
-                            <div role="group" aria-label={tabs.label} className="-tw-mx-3 tw-flex tw-overflow-x-auto sm:tw-mx-0 sm:tw-gap-3">
+                            <div role="group" aria-label={tabs.label} className="-tw-mr-3 tw-flex tw-overflow-x-auto sm:tw-mr-0 sm:tw-gap-3">
                                 {tabs.items.map(({ value, label }) => (
                                     <button
                                         key={value}

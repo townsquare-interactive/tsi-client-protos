@@ -1,4 +1,5 @@
-// Prototype: the real screenshot of an AI's answer, over the report. Some are very tall, so the picture scrolls under a fixed title.
+// Prototype: the real screenshot of an AI's answer, over the report. Some are very tall, so the picture scrolls between a fixed title and footer.
+// The live version will show the answer as rendered HTML, with the business name marked in yellow. The API only sends pictures for now, and those have no marks.
 import { useState } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import clsx from 'clsx'
@@ -10,9 +11,11 @@ type ScreenshotModalProps = {
     picture: string
     engine: string
     question: string
+    /** "Real AI answer, saved Dec 16, 2026." */
+    note?: string
 }
 
-export default function ScreenshotModal({ isOpen, onClose, picture, engine, question }: ScreenshotModalProps) {
+export default function ScreenshotModal({ isOpen, onClose, picture, engine, question, note }: ScreenshotModalProps) {
     const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
 
     return (
@@ -49,14 +52,6 @@ export default function ScreenshotModal({ isOpen, onClose, picture, engine, ques
                                     <span className="tw-block tw-text-sm tw-font-semibold tw-text-slate-900 dark:tw-text-white">{engine}</span>
                                     {question}
                                 </Dialog.Title>
-                                <a
-                                    href={picture}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="tw-shrink-0 tw-py-1.5 tw-text-sm tw-font-semibold tw-text-cyan-700 dark:tw-text-cyan-300 hover:tw-underline"
-                                >
-                                    Full size
-                                </a>
                                 <button
                                     type="button"
                                     onClick={onClose}
@@ -70,7 +65,7 @@ export default function ScreenshotModal({ isOpen, onClose, picture, engine, ques
                             <div tabIndex={0} aria-label="Screenshot" className="tw-min-h-0 tw-flex-1 tw-overflow-auto">
                                 {status !== 'ready' && (
                                     <p className="tw-px-6 tw-py-24 tw-text-center tw-text-sm tw-text-slate-500 dark:tw-text-slate-300">
-                                        {status === 'loading' ? 'Loading the screenshot…' : 'This screenshot didn’t load. Try the full size link above.'}
+                                        {status === 'loading' ? 'Loading the screenshot…' : 'This screenshot didn’t load. Close this and try again.'}
                                     </p>
                                 )}
                                 <img
@@ -81,6 +76,12 @@ export default function ScreenshotModal({ isOpen, onClose, picture, engine, ques
                                     className={clsx('tw-w-full', status !== 'ready' && 'tw-hidden')}
                                 />
                             </div>
+
+                            {note && (
+                                <p className="tw-border-t tw-border-slate-200 dark:tw-border-slate-800 tw-bg-slate-50 dark:tw-bg-slate-950 tw-px-6 tw-py-3 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300">
+                                    {note}
+                                </p>
+                            )}
                         </Dialog.Panel>
                     </Transition.Child>
                 </div>

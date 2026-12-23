@@ -1,18 +1,26 @@
-// Prototype: jumps down to a section of the report. Styled like a selected tab.
+// Prototype: jumps down to a section of the report. Same cyan as the primary Button.
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 
-export default function JumpButton({ href, className, children }: { href: `#${string}`; className?: string; children: ReactNode }) {
+type Props = {
+    href: `#${string}`
+    /** Large goes with the intro's text, small fits inside a card */
+    size?: 'small' | 'large'
+    className?: string
+    children: ReactNode
+}
+
+export default function JumpButton({ href, size = 'small', className, children }: Props) {
     return (
         <a
             href={href}
             className={clsx(
-                'tw-relative tw-inline-flex tw-items-center tw-gap-2 tw-rounded-md tw-bg-white dark:tw-bg-slate-700 tw-px-3 tw-py-1.5 tw-text-sm tw-font-medium tw-text-slate-700 dark:tw-text-white tw-transition-colors hover:tw-bg-cyan-100 dark:hover:tw-bg-slate-600',
+                'tw-relative tw-inline-flex tw-items-center tw-rounded-md tw-bg-cyan-500 tw-text-white tw-transition-colors hover:tw-bg-cyan-600 active:tw-bg-cyan-700',
+                size === 'large' ? 'tw-px-6 tw-py-3 tw-text-lg tw-font-semibold' : 'tw-px-3 tw-py-1.5 tw-text-sm tw-font-medium',
                 className
             )}
         >
             {children}
-            <i className="fa-solid fa-arrow-down tw-text-xs"></i>
         </a>
     )
 }

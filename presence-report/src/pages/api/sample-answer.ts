@@ -41,7 +41,7 @@ export const GET: APIRoute = ({ url }) => {
 
     answer.list.forEach(({ name, text, isClient }, index) => {
         y += 30
-        if (isClient) parts.push(`<rect x="64" y="${y - 38}" width="1136" height="${wrap(text, 84).length * 36 + 62}" rx="12" fill="#cffafe"/>`)
+        if (isClient) parts.push(`<rect x="64" y="${y - 38}" width="1136" height="${wrap(text, 84).length * 36 + 62}" rx="12" fill="#fef08a"/>`)
         line(`${index + 1}. ${name}`, 80, 'font-weight="700" fill="#0f172a"')
         for (const row of wrap(text, 84)) {
             y += 36

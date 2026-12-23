@@ -11,10 +11,9 @@ import CampaignAnalyticsBanner from './CampaignAnalyticsBanner'
 import JumpButton from './JumpButton'
 import ScreenshotModal from './ScreenshotModal'
 import WorkSection from './WorkSection'
-import WinsOverTime, { PERIODS } from './WinsOverTime'
+import WinsOverTime from './WinsOverTime'
 import QuestionsHeader, { type ServiceFilter } from './QuestionsHeader'
-import { dateRangeEntities } from '@/components/SelectDateRange/constants'
-import { filterMonths, getMonthlyWins, getQuestionsForMonth, type MonthlyWins } from '@/helpers/aiReport/monthlyWins'
+import { getMonthlyWins, getQuestionsForMonth } from '@/helpers/aiReport/monthlyWins'
 import FooterItem from '@/ui/Home/components/BusinessManagementCard/FooterItem'
 import GlobalLoadingIndicatorProvider from '@/providers/GlobalLoadingIndicatorProvider'
 import { withRootProvider } from '@/providers/RootProvider'
@@ -127,11 +126,16 @@ function StatusPill({ tone, label }: { tone: Tone; label: string }) {
     )
 }
 
-type SeeAnswerLinkProps = { picture: string | null; engine: AiEngineKey; question: string; className?: string; label?: ReactNode }
+type SeeAnswerLinkProps = { picture: string | null; engine: AiEngineKey; question: string; className?: string }
 
 /** Prototype: opens the screenshot over the report. Still a real link, so Cmd+click opens it in a new tab. */
-function SeeAnswerLink({ picture, engine, question, className, label = 'See the real answer' }: SeeAnswerLinkProps) {
+function SeeAnswerLink({ picture, engine, question, className }: SeeAnswerLinkProps) {
     const [isOpen, setIsOpen] = useState(false)
+    const { data } = useReport()
+    const report = data?.ok ? data.report : null
+    const note =
+        report &&
+        `${report.client.falconId === 'sample' ? 'Sample' : 'Real'} AI answer, saved ${getAiAskedOn(report)}. Your business name is marked in yellow where it appears.`
 
     if (!picture) {
         return null
@@ -147,17 +151,25 @@ function SeeAnswerLink({ picture, engine, question, className, label = 'See the 
                     setIsOpen(true)
                 }}
                 aria-haspopup="dialog"
+                aria-label={`View Answer from ${aiEngineNames[engine]}: ${question}`}
                 target="_blank"
                 rel="noreferrer"
                 className={clsx(
-                    'tw-inline-flex tw-items-center tw-gap-1.5 tw-text-sm tw-font-semibold tw-text-cyan-700 dark:tw-text-cyan-300 hover:tw-underline',
+                    // The same see-through tint as the updates card's arrows. There can be 30 of these, so they stay quieter than the cyan buttons
+                    'tw-inline-flex tw-w-fit tw-items-center tw-whitespace-nowrap tw-rounded-md tw-bg-cyan-900/[0.08] dark:tw-bg-slate-400/20 tw-px-3 tw-py-1.5 tw-text-sm tw-font-semibold tw-text-slate-700 dark:tw-text-white tw-transition-colors hover:tw-bg-cyan-900/[0.16] dark:hover:tw-bg-slate-400/30',
                     className
                 )}
             >
-                {label}
-                <i className="fa-solid fa-image tw-text-xs"></i>
+                View Answer
             </a>
-            <ScreenshotModal isOpen={isOpen} onClose={() => setIsOpen(false)} picture={picture} engine={aiEngineNames[engine]} question={question} />
+            <ScreenshotModal
+                isOpen={isOpen}
+                onClose={() => setIsOpen(false)}
+                picture={picture}
+                engine={aiEngineNames[engine]}
+                question={question}
+                note={note ?? undefined}
+            />
         </>
     )
 }
@@ -334,18 +346,16 @@ function Overview({ report, version }: { report: AiReport; version: PageVersion 
                 'tw-grid tw-grid-cols-1 tw-gap-12 tw-pt-4',
                 // The text column narrows so the updates card still fits beside it on tablets; once there's room to spare, the card
                 // is centered in the space left of the page
-                isFresh ? 'tw-items-start' : 'tw-items-center',
+                isFresh ? 'tw-items-start md:tw-px-4 lg:tw-px-8 xl:tw-px-12' : 'tw-items-center',
                 hero && 'xl:tw-grid-cols-[minmax(0,1fr)_420px] xl:tw-gap-16',
                 hasActivity &&
-                    'md:tw-grid-cols-[minmax(0,48rem)_minmax(320px,1fr)] md:tw-gap-8 lg:tw-grid-cols-[minmax(0,48rem)_minmax(360px,1fr)] lg:tw-gap-12 xl:tw-gap-0'
+                    'md:tw-grid-cols-[minmax(0,48rem)_minmax(320px,1fr)] md:tw-gap-8 lg:tw-grid-cols-[minmax(0,48rem)_minmax(360px,1fr)] lg:tw-gap-12'
             )}
         >
-            <article className="tw-max-w-3xl">
-                <p className="tw-flex tw-items-center tw-gap-3 tw-text-sm tw-font-semibold tw-uppercase tw-tracking-wide tw-text-cyan-700 dark:tw-text-cyan-300">
+            {/* The right padding and the balanced line breaks keep the uneven line ends tidy */}
+            <article className={clsx('tw-max-w-3xl tw-text-pretty', hasActivity && 'lg:tw-pr-6 xl:tw-pr-10')}>
+                <p className="tw-text-sm tw-font-semibold tw-uppercase tw-tracking-wide tw-text-cyan-700 dark:tw-text-cyan-300">
                     Your AI Report · {getAiMonth(report)}
-                    <span className="tw-font-normal tw-normal-case tw-tracking-normal tw-text-slate-500 dark:tw-text-slate-300">
-                        Checked {getAiCheckedOn(report)}
-                    </span>
                 </p>
 
                 <h2
@@ -374,8 +384,10 @@ function Overview({ report, version }: { report: AiReport; version: PageVersion 
                     )}
                 </div>
 
-                <JumpButton href="#questions" className="tw-mt-8">
-                    See each question we asked, and what AI said
+                <p className="tw-mt-6 tw-text-sm tw-text-slate-500 dark:tw-text-slate-300">Checked {getAiCheckedOn(report)}</p>
+
+                <JumpButton href="#questions" size="large" className="tw-mt-8">
+                    See what AI said
                 </JumpButton>
             </article>
 
@@ -417,7 +429,7 @@ function AnswerBox({
     report: AiReport
     question: AiQuestion
     answer: AiAnswer
-    /** Iteration E: "See the real answer" sits flush right on the result line instead of above the box */
+    /** Puts "View Answer" at the bottom of the box, below the answer */
     linkInside?: boolean
     /** Iteration F: same white as the card, with a lighter border */
     subtle?: boolean
@@ -434,7 +446,7 @@ function AnswerBox({
                 subtle ? 'tw-border-slate-100 dark:tw-border-slate-800' : 'tw-border-slate-200 dark:tw-border-slate-800'
             )}
         >
-            <div className={'tw-flex-1 tw-space-y-3 tw-text-slate-700 dark:tw-text-slate-200'}>
+            <div className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-gap-3 tw-text-slate-700 dark:tw-text-slate-200">
                 <p
                     className={clsx(
                         'tw-flex tw-items-center tw-gap-2 tw-font-semibold',
@@ -443,9 +455,6 @@ function AnswerBox({
                 >
                     <i className={clsx('fa-solid', TONES[status.tone].icon)}></i>
                     {result ? getResultLabel(result) : status.text}
-                    {linkInside && (
-                        <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} className={'tw-ml-auto tw-font-semibold'} />
-                    )}
                 </p>
                 {(answer.said || answer.answered) && (
                     <div className="tw-space-y-1.5 tw-border-t tw-pt-3 tw-border-slate-100 dark:tw-border-slate-800">
@@ -464,6 +473,12 @@ function AnswerBox({
                                 ))}
                             </div>
                         )}
+                    </div>
+                )}
+                {/* At the bottom, so the buttons line up when boxes sit side by side */}
+                {linkInside && (
+                    <div className="tw-mt-auto tw-pt-2">
+                        <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} />
                     </div>
                 )}
             </div>
@@ -768,11 +783,8 @@ function QuestionAnswersCard({ report, question, service }: { report: AiReport; 
                 <div className="tw-grid tw-gap-6 lg:tw-grid-cols-3">
                     {question.answers.map((answer) => (
                         <div key={answer.answerId} className="tw-flex tw-flex-col tw-gap-3 [&>*:last-child]:tw-flex-1">
-                            <div className="tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-3">
-                                <p className="tw-font-semibold tw-text-slate-900 dark:tw-text-white">{aiEngineNames[answer.engine]}</p>
-                                <SeeAnswerLink picture={answer.picture} engine={answer.engine} question={question.text} />
-                            </div>
-                            <AnswerBox report={report} question={question} answer={answer} subtle />
+                            <p className="tw-font-semibold tw-text-slate-900 dark:tw-text-white">{aiEngineNames[answer.engine]}</p>
+                            <AnswerBox report={report} question={question} answer={answer} linkInside subtle />
                         </div>
                     ))}
                 </div>
@@ -785,27 +797,16 @@ function QuestionAnswersCard({ report, question, service }: { report: AiReport; 
     )
 }
 
-/** "13 of 15 mentioned you" */
-const countWins = (questions: AiQuestion[]) => {
-    const answers = questions.flatMap((question) => question.answers)
-    return `${answers.filter((answer) => answer.win).length} of ${answers.length} mentioned you`
-}
-
-/** Prototype: "Does AI Recommend You?" as one table, a row per question and a column per AI. On phones each AI gets its own line, with just the link icon.
- * With several months, each one starts with its own heading row, which repeats the AI names so they stay in view on a long list. */
-function RecommendTable({ report, months, showMonths }: { report: AiReport; months: { month: MonthlyWins; questions: AiQuestion[] }[]; showMonths: boolean }) {
-    const { engines } = report.run
+/** Prototype: "Does AI Recommend You?" as one table, a row per question and a column per AI, or just the AI picked in the header.
+ * Columns keep the same width either way, so a single one sits where the last one was.
+ * On phones the AIs stack, each with its name on the left. */
+function RecommendTable({ report, questions, service }: { report: AiReport; questions: AiQuestion[]; service: ServiceFilter }) {
+    const engines = report.run.engines.filter((engine) => service === 'all' || engine === service)
 
     return (
         <Card.Container data-recommend-table className="tw-overflow-hidden">
             <table className="tw-block md:tw-table tw-w-full md:tw-table-fixed tw-text-left">
-                <thead
-                    className={clsx(
-                        'tw-hidden',
-                        !showMonths && 'md:tw-table-header-group',
-                        'tw-bg-slate-50 dark:tw-bg-slate-800 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300'
-                    )}
-                >
+                <thead className="tw-hidden md:tw-table-header-group tw-bg-slate-50 dark:tw-bg-slate-800 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300">
                     <tr>
                         <th scope="col" className="tw-py-3 tw-pl-6 tw-pr-4 tw-font-semibold">
                             Question
@@ -817,75 +818,48 @@ function RecommendTable({ report, months, showMonths }: { report: AiReport; mont
                         ))}
                     </tr>
                 </thead>
-                {months.map(({ month, questions }) => (
-                    <tbody
-                        key={month.key}
-                        data-month={month.key}
-                        className="tw-block md:tw-table-row-group tw-divide-y tw-divide-slate-100 dark:tw-divide-slate-800"
-                    >
-                        {showMonths && (
-                            <tr className="tw-block md:tw-table-row tw-bg-slate-50 dark:tw-bg-slate-800 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300">
-                                <th scope="rowgroup" className="tw-block md:tw-table-cell tw-px-6 tw-py-3 md:tw-pr-4 tw-font-normal">
-                                    <span className="tw-mr-3 tw-text-base tw-font-semibold tw-text-slate-900 dark:tw-text-white">{month.longLabel}</span>
-                                    {countWins(questions)}
-                                    {month.isSample && <span className="tw-ml-3 tw-text-xs tw-text-slate-500 dark:tw-text-slate-300">Sample</span>}
-                                </th>
-                                {engines.map((engine) => (
-                                    <td key={engine} className="tw-hidden md:tw-table-cell tw-w-[19%] tw-px-4 tw-py-3 tw-font-semibold">
-                                        {aiEngineNames[engine]}
+                <tbody className="tw-block md:tw-table-row-group tw-divide-y tw-divide-slate-100 dark:tw-divide-slate-800">
+                    {questions.map((question) => (
+                        <tr key={question.qid} data-question className="tw-block tw-space-y-2 tw-p-6 md:tw-table-row">
+                            <th
+                                scope="row"
+                                className="tw-block md:tw-table-cell tw-pb-2 tw-font-normal tw-text-slate-600 dark:tw-text-slate-300 md:tw-py-4 md:tw-pl-6 md:tw-pr-4 md:tw-align-middle"
+                            >
+                                <QuestionText report={report} text={question.text} />
+                            </th>
+                            {engines.map((engine) => {
+                                const answer = question.answers.find((item) => item.engine === engine)
+                                if (!answer) return <td key={engine}></td>
+
+                                const { tone, label } = describeAnswer(question, answer)
+                                const result = report.wins.find((win) => win.answerId === answer.answerId)?.result
+
+                                return (
+                                    <td key={engine} className="tw-grid tw-grid-cols-[88px_1fr] tw-items-center tw-gap-2 tw-pb-2 md:tw-table-cell md:tw-px-4 md:tw-py-4 md:tw-align-middle">
+                                        <p className="tw-text-xs tw-text-slate-500 dark:tw-text-slate-300 md:tw-hidden">
+                                            {aiEngineNames[engine]}
+                                        </p>
+                                        <p
+                                            className={clsx(
+                                                'tw-flex tw-items-center tw-gap-1.5 md:tw-gap-2 tw-text-sm md:tw-text-base tw-font-semibold',
+                                                tone === 'good' ? 'tw-text-emerald-400' : tone === 'partial' ? 'tw-text-[#F7A643]' : 'tw-text-slate-500'
+                                            )}
+                                        >
+                                            <i aria-hidden className={clsx('fa-solid', TONES[tone].icon)}></i>
+                                            <span>{tone === 'good' ? (result ? getResultLabel(result) : 'Mentioned') : label}</span>
+                                        </p>
+                                        <SeeAnswerLink
+                                            picture={answer.picture}
+                                            engine={answer.engine}
+                                            question={question.text}
+                                            className="tw-col-start-2 md:tw-mt-2"
+                                        />
                                     </td>
-                                ))}
-                            </tr>
-                        )}
-                        {questions.map((question) => (
-                            <tr key={question.qid} data-question className="tw-block tw-space-y-2 tw-p-6 md:tw-table-row">
-                                <th
-                                    scope="row"
-                                    className="tw-block md:tw-table-cell tw-pb-2 tw-font-normal tw-text-slate-600 dark:tw-text-slate-300 md:tw-py-4 md:tw-pl-6 md:tw-pr-4 md:tw-align-middle"
-                                >
-                                    <QuestionText report={report} text={question.text} />
-                                </th>
-                                {engines.map((engine) => {
-                                    const answer = question.answers.find((item) => item.engine === engine)
-                                    if (!answer) return <td key={engine}></td>
-
-                                    const { tone, label } = describeAnswer(question, answer)
-                                    const result = report.wins.find((win) => win.answerId === answer.answerId)?.result
-
-                                    return (
-                                        <td key={engine} className="tw-flex tw-items-center tw-gap-2 md:tw-table-cell md:tw-px-4 md:tw-py-4 md:tw-align-middle">
-                                            <p className="tw-w-[88px] tw-shrink-0 tw-text-xs tw-text-slate-500 dark:tw-text-slate-300 md:tw-hidden">
-                                                {aiEngineNames[engine]}
-                                            </p>
-                                            <p
-                                                className={clsx(
-                                                    'tw-flex tw-items-center tw-gap-1.5 md:tw-gap-2 tw-text-sm md:tw-text-base tw-font-semibold',
-                                                    tone === 'good' ? 'tw-text-emerald-400' : tone === 'partial' ? 'tw-text-[#F7A643]' : 'tw-text-slate-500'
-                                                )}
-                                            >
-                                                <i aria-hidden className={clsx('fa-solid', TONES[tone].icon)}></i>
-                                                <span>{tone === 'good' ? (result ? getResultLabel(result) : 'Mentioned') : label}</span>
-                                            </p>
-                                            <SeeAnswerLink
-                                                picture={answer.picture}
-                                                engine={answer.engine}
-                                                question={question.text}
-                                                className="tw-ml-auto md:tw-ml-0 md:tw-mt-1 tw-shrink-0"
-                                                label={
-                                                    <span>
-                                                        <span className="tw-sr-only md:tw-not-sr-only">
-                                                            See <span className="md:tw-sr-only lg:tw-not-sr-only">the real </span>answer
-                                                        </span>
-                                                    </span>
-                                                }
-                                            />
-                                        </td>
-                                    )
-                                })}
-                            </tr>
-                        ))}
-                    </tbody>
-                ))}
+                                )
+                            })}
+                        </tr>
+                    ))}
+                </tbody>
             </table>
         </Card.Container>
     )
@@ -902,8 +876,6 @@ function QuestionSections({ report }: { report: AiReport }) {
     const months = getMonthlyWins(report).reverse()
     const [monthKey, setMonthKey] = useState(months[0].key)
     const [service, setService] = useState<ServiceFilter>('all')
-    // Only for "Does AI Recommend You?": a date tab lists every month in its range, and picking a month clears it
-    const [range, setRange] = useState<string | null>(null)
 
     const month = months.find(({ key }) => key === monthKey) ?? months[0]
     const questions = getQuestionsForMonth(report, month)
@@ -924,12 +896,6 @@ function QuestionSections({ report }: { report: AiReport }) {
         }
     }
 
-    // The list changes length completely with a date tab, so start it from the top if it's been scrolled
-    const showFromTop = (section: HTMLElement | null, update: () => void) => {
-        flushSync(update)
-        if (section && section.getBoundingClientRect().top < 0) section.scrollIntoView()
-    }
-
     const headerProps = (sectionId: string) => ({
         months,
         month,
@@ -941,30 +907,6 @@ function QuestionSections({ report }: { report: AiReport }) {
             onSelect: (next: string) => keepPlace(document.getElementById(sectionId), () => setService(next as ServiceFilter)),
         },
     })
-
-    const recommendSection = () => document.getElementById('recommend-questions')
-    const recommendHeaderProps = showRecommendCards()
-        ? headerProps('recommend-questions')
-        : {
-              months,
-              month: range ? null : month,
-              onMonthChange: (key: string) => {
-                  const update = () => {
-                      setMonthKey(key)
-                      setRange(null)
-                  }
-                  return range ? showFromTop(recommendSection(), update) : keepPlace(recommendSection(), update)
-              },
-              tabs: {
-                  label: 'Dates',
-                  items: dateRangeEntities
-                      .filter(({ value }) => PERIODS.includes(value))
-                      .map(({ value, labelByDevice }) => ({ value, label: labelByDevice.desktop })),
-                  selected: range,
-                  onSelect: (next: string) => showFromTop(recommendSection(), () => setRange(next)),
-              },
-          }
-    const recommendMonths = range ? filterMonths([...months].reverse(), range).reverse() : [month]
 
     return (
         <>
@@ -987,7 +929,7 @@ function QuestionSections({ report }: { report: AiReport }) {
             {rotating.length > 0 && (
                 <section id="recommend-questions" className="tw-scroll-mt-[52px] xl:tw-scroll-mt-[60px]">
                     <QuestionsHeader
-                        {...recommendHeaderProps}
+                        {...headerProps('recommend-questions')}
                         title="Does AI Recommend You?"
                         tooltip={{
                             title: 'Does AI Recommend You?',
@@ -1001,14 +943,7 @@ function QuestionSections({ report }: { report: AiReport }) {
                             ))}
                         </div>
                     ) : (
-                        <RecommendTable
-                            report={report}
-                            showMonths={range !== null}
-                            months={recommendMonths.map((item) => ({
-                                month: item,
-                                questions: getQuestionsForMonth(report, item).filter((question) => question.kind === 'open'),
-                            }))}
-                        />
+                        <RecommendTable report={report} questions={rotating} service={service} />
                     )}
                 </section>
             )}
