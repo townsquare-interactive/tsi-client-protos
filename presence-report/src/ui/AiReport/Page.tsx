@@ -8,6 +8,7 @@ import MainStats from '@/components/MainStats'
 import SelectDateRange from '@/components/SelectDateRange'
 import ActivityLog, { getActivity, getMonthActivity } from './ActivityLog'
 import CampaignAnalyticsBanner from './CampaignAnalyticsBanner'
+import JumpButton from './JumpButton'
 import ScreenshotModal from './ScreenshotModal'
 import WorkSection from './WorkSection'
 import WinsOverTime, { PERIODS } from './WinsOverTime'
@@ -373,13 +374,9 @@ function Overview({ report, version }: { report: AiReport; version: PageVersion 
                     )}
                 </div>
 
-                <a
-                    href="#questions"
-                    className="tw-mt-8 tw-inline-flex tw-items-center tw-gap-2 tw-font-semibold tw-text-cyan-700 dark:tw-text-cyan-300 hover:tw-underline"
-                >
+                <JumpButton href="#questions" className="tw-mt-8">
                     See each question we asked, and what AI said
-                    <i className="fa-solid fa-arrow-down"></i>
-                </a>
+                </JumpButton>
             </article>
 
             {hero && <AnswerShot report={report} win={hero} />}

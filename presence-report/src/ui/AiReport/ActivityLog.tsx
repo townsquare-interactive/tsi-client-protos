@@ -1,7 +1,9 @@
-// Prototype: this month's activity beside the v2 intro, one card per kind of work. The full list is in WorkSection.
+// Prototype: this month's activity beside the v2 intro, one card per update. The full list is in WorkSection.
+// The earlier version, one card per kind of work, is parked: add ?updates=grouped to the address to see it.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import type { AiReport, AiWorkItem } from '@/types/aiReport'
+import JumpButton from './JumpButton'
 
 /** The API's titles are full sentences ("We posted on your Google profile: Backsplashes"), so swap the opening for a short label */
 const KIND_LABEL: Record<string, string> = {
@@ -88,14 +90,80 @@ const groupByKind = (items: AiWorkItem[]) => {
     return [...groups].map(([kind, steps]) => ({ kind, steps }))
 }
 
+const CARD =
+    'tw-flex tw-flex-col [grid-area:1/1] tw-min-w-0 tw-rounded-lg tw-bg-cyan-50 dark:tw-bg-slate-950 tw-p-5 tw-shadow-[0_10px_24px_-6px_rgba(0,77,91,0.25)] dark:tw-shadow-[0_10px_24px_-4px_rgba(0,0,0,0.6)]'
+
+/** Dark blue; in dark mode the card is that dark already, so it takes a lighter blue */
+const CARD_ICON = 'tw-bg-[#0a1635] dark:tw-bg-slate-900 tw-text-slate-400'
+
+/** Keeps "24-hour" on one line */
+const keepTogether = (text: string) => text.replace(/(\d)-(?=\w)/g, '$1-\u2060')
+
+/** The icon and the date share the status color */
+function StatusDate({ item, className }: { item: AiWorkItem; className: string }) {
+    const isDone = item.status === 'live'
+
+    return (
+        <p
+            className={clsx(
+                'tw-flex tw-items-center tw-gap-1.5',
+                isDone ? 'tw-text-emerald-700 dark:tw-text-emerald-400' : 'tw-text-slate-500 dark:tw-text-slate-300',
+                className
+            )}
+        >
+            <span aria-hidden className="tw-text-[0.857em]">
+                <i className={clsx('fa-solid', isDone ? 'fa-circle-check' : 'fa-clock')}></i>
+            </span>
+            <span className="tw-sr-only">{isDone ? 'Done: ' : 'Coming up: '}</span>
+            {/* A scheduled step can be running late; a past date would read as a mistake, so it shows TBD */}
+            {!isDone && isLate(item) ? 'TBD' : <time dateTime={item.date}>{formatDate(item.date)}</time>}
+        </p>
+    )
+}
+
+/** At the bottom, so the notes line up from card to card. The minimum height fits the longest note (three lines), so the rules match */
+function WhyNote({ item, className }: { item: AiWorkItem; className?: string }) {
+    const why = KIND_WHY[item.kind] ?? item.why
+    if (!why) return null
+
+    return (
+        <div className="tw-mt-auto tw-pt-5">
+            <div className="tw-min-h-[109px] tw-border-t tw-border-slate-300 dark:tw-border-slate-700 tw-pt-4">
+                <p className="tw-text-sm tw-font-semibold tw-text-slate-400">Why this helps</p>
+                <p className={clsx('tw-mt-1 tw-text-pretty tw-text-sm tw-leading-relaxed tw-text-slate-400', className)}>{why}</p>
+            </div>
+        </div>
+    )
+}
+
+/** One update, in large text. FadingCard draws the card around it */
+function ItemContent({ item }: { item: AiWorkItem }) {
+    const [name] = KIND_NAME[item.kind] ?? ['update']
+
+    return (
+        <>
+            <div className="tw-flex tw-items-center tw-justify-between tw-gap-3">
+                <p className="tw-text-base tw-font-semibold tw-text-slate-600 dark:tw-text-slate-300">{name.charAt(0).toUpperCase() + name.slice(1)}</p>
+                <KindIcon kind={item.kind} className={CARD_ICON} />
+            </div>
+            {/* The right padding gives the uneven line ends some room */}
+            <h4 className="tw-mt-6 tw-text-pretty tw-break-words tw-pr-8 tw-text-3xl tw-font-normal tw-leading-tight tw-text-slate-900 dark:tw-text-white">
+                {keepTogether(getTopic(item))}
+            </h4>
+            <StatusDate item={item} className="tw-mt-3 tw-text-base" />
+            <WhyNote item={item} className="tw-pr-6" />
+        </>
+    )
+}
+
+/** Parked: every update of one kind in a list */
 function KindCard({ kind, steps }: { kind: string; steps: AiWorkItem[] }) {
-    const why = KIND_WHY[kind] ?? steps[0].why
     const [one, many] = KIND_NAME[kind] ?? ['update', 'updates']
     const done = steps.filter(({ status }) => status === 'live').length
     const summary = [done > 0 && `${done} done`, done < steps.length && `${steps.length - done} coming up`].filter(Boolean).join(' · ')
 
     return (
-        <div className="tw-flex tw-flex-col [grid-area:1/1] tw-rounded-lg tw-bg-cyan-50 dark:tw-bg-slate-950 tw-p-5 tw-shadow-[0_10px_24px_-6px_rgba(0,77,91,0.25)] dark:tw-shadow-[0_10px_24px_-4px_rgba(0,0,0,0.6)]">
+        <div className={CARD}>
             {/* The title centers on the icon; the summary sits below both.
                 No bleed: the rule sits inside the card's padding, like the note's rule at the bottom */}
             <div className="tw-border-b tw-border-slate-300 dark:tw-border-slate-700 tw-pb-4">
@@ -103,55 +171,135 @@ function KindCard({ kind, steps }: { kind: string; steps: AiWorkItem[] }) {
                     <h4 className="tw-text-lg tw-font-semibold tw-leading-snug tw-text-slate-900 dark:tw-text-white">
                         {steps.length} {steps.length === 1 ? one : many}
                     </h4>
-                    {/* Dark blue; in dark mode the card is that dark already, so it takes the note's lighter blue */}
-                    <KindIcon kind={kind} className="tw-bg-[#0a1635] dark:tw-bg-slate-900 tw-text-slate-400" />
+                    <KindIcon kind={kind} className={CARD_ICON} />
                 </div>
                 <p className="-tw-mt-0.5 tw-text-sm tw-text-slate-600 dark:tw-text-slate-300">{summary}</p>
             </div>
 
             <ul className="tw-mt-4 tw-space-y-3 tw-text-base tw-leading-snug">
-                {steps.map((item) => {
-                    const isDone = item.status === 'live'
-
-                    return (
-                        <li key={`${item.date}-${item.text}`} className="tw-py-2">
-                            <p className="tw-text-pretty tw-text-slate-700 dark:tw-text-slate-200">
-                                <span className="tw-sr-only">{isDone ? 'Done: ' : 'Coming up: '}</span>
-                                {/* Keeps "24-hour" on one line */}
-                                {getTopic(item).replace(/(\d)-(?=\w)/g, '$1-\u2060')}
-                            </p>
-                            {/* The icon and the date share the status color */}
-                            <p
-                                className={clsx(
-                                    'tw-mt-0.5 tw-flex tw-items-center tw-gap-1.5 tw-text-sm',
-                                    isDone ? 'tw-text-emerald-700 dark:tw-text-emerald-400' : 'tw-text-slate-500 dark:tw-text-slate-300'
-                                )}
-                            >
-                                <span aria-hidden className="tw-text-xs">
-                                    <i className={clsx('fa-solid', isDone ? 'fa-circle-check' : 'fa-clock')}></i>
-                                </span>
-                                {/* A scheduled step can be running late; a past date would read as a mistake, so it shows TBD */}
-                                {!isDone && isLate(item) ? 'TBD' : <time dateTime={item.date}>{formatDate(item.date)}</time>}
-                            </p>
-                        </li>
-                    )
-                })}
+                {steps.map((item) => (
+                    <li key={`${item.date}-${item.text}`} className="tw-py-2">
+                        <p className="tw-text-pretty tw-text-slate-700 dark:tw-text-slate-200">{keepTogether(getTopic(item))}</p>
+                        <StatusDate item={item} className="tw-mt-0.5 tw-text-sm" />
+                    </li>
+                ))}
             </ul>
 
-            {/* At the bottom, so the notes line up from card to card. The minimum height fits the longest note (three lines), so the rules match */}
-            {why && (
-                <div className="tw-mt-auto tw-pt-5">
-                    <div className="tw-min-h-[109px] tw-border-t tw-border-slate-300 dark:tw-border-slate-700 tw-pt-4">
-                        <p className="tw-text-sm tw-font-semibold tw-text-slate-400">Why this helps</p>
-                        <p className="tw-mt-1 tw-text-pretty tw-text-sm tw-leading-relaxed tw-text-slate-400">{why}</p>
-                    </div>
-                </div>
-            )}
+            <WhyNote item={steps[0]} />
         </div>
     )
 }
 
-export default function ActivityLog({ items, month }: { items: AiWorkItem[]; month: string }) {
+const showGrouped = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('updates') === 'grouped'
+
+/** Arrows and dots in a pill */
+function Pager({ count, current, onStep, onPick }: { count: number; current: number; onStep: (by: 1 | -1) => void; onPick: (index: number) => void }) {
+    const arrow = (label: string, icon: string, by: 1 | -1) => (
+        <button
+            type="button"
+            aria-label={label}
+            onClick={() => onStep(by)}
+            className="tw-flex tw-h-9 tw-w-9 tw-items-center tw-justify-center tw-rounded-full tw-text-sm tw-text-slate-600 dark:tw-text-white hover:tw-bg-slate-200 dark:hover:tw-bg-slate-600"
+        >
+            <i className={clsx('fa-solid', icon)}></i>
+        </button>
+    )
+
+    return (
+        <div className="tw-relative tw-mx-auto tw-mt-6 tw-flex tw-w-fit tw-items-center tw-gap-2 tw-rounded-full tw-bg-white dark:tw-bg-slate-900 tw-p-1">
+            {arrow('Previous card', 'fa-chevron-left', -1)}
+            <div className="tw-flex tw-items-center">
+                {Array.from({ length: count }, (_, index) => (
+                    <button
+                        key={index}
+                        type="button"
+                        aria-label={`Card ${index + 1} of ${count}`}
+                        aria-current={index === current || undefined}
+                        onClick={() => onPick(index)}
+                        className="tw-px-[3px] tw-py-2"
+                    >
+                        {/* Same dots as the phone tables (SwiperPagination) */}
+                        <span
+                            className={clsx(
+                                'tw-block tw-h-2.5 tw-rounded-full tw-transition-all',
+                                index === current ? 'tw-w-6 tw-bg-slate-500 dark:tw-bg-slate-300' : 'tw-w-2.5 tw-bg-slate-300 dark:tw-bg-slate-600'
+                            )}
+                        ></span>
+                    </button>
+                ))}
+            </div>
+            {arrow('Next card', 'fa-chevron-right', 1)}
+        </div>
+    )
+}
+
+/** The invisible "before" makes a card at least 3:4, and lets long content make it taller (aspect-ratio wouldn't) */
+const AT_LEAST_3_4 = "tw-grid tw-grid-cols-1 before:tw-pb-[133.333%] before:tw-content-[''] before:[grid-area:1/1]"
+
+/** Plain circles rising from the card's lower right corner. Close to the card's own color, so the text on top stays easy to read */
+const CardShapes = () => (
+    <svg aria-hidden viewBox="0 0 360 360" className="tw-pointer-events-none tw-absolute tw-bottom-0 tw-right-0 tw-w-full">
+        <circle cx="310" cy="330" r="200" className="tw-fill-cyan-100/50 dark:tw-fill-slate-900/50" />
+        <circle cx="360" cy="250" r="110" className="tw-fill-cyan-200/25 dark:tw-fill-slate-800/50" />
+        <circle cx="176" cy="152" r="18" className="tw-fill-cyan-200/40 dark:tw-fill-slate-800/70" />
+    </svg>
+)
+
+/** One card that stays put; its content fades out, then the next fades in */
+function FadingCard({ items }: { items: AiWorkItem[] }) {
+    const count = items.length
+    const [current, setCurrent] = useState(0)
+    const touchStart = useRef<{ x: number; y: number }>()
+
+    const step = (by: 1 | -1) => setCurrent((from) => (from + by + count) % count)
+
+    return (
+        <>
+            <div
+                className={clsx(AT_LEAST_3_4, 'tw-touch-pan-y')}
+                onTouchStart={({ touches }) => (touchStart.current = { x: touches[0].clientX, y: touches[0].clientY })}
+                onTouchEnd={({ changedTouches }) => {
+                    if (!touchStart.current) return
+                    const x = changedTouches[0].clientX - touchStart.current.x
+                    const y = changedTouches[0].clientY - touchStart.current.y
+                    if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) step(x < 0 ? 1 : -1)
+                }}
+            >
+                <div className={clsx(CARD, 'tw-relative tw-overflow-hidden')}>
+                    <CardShapes />
+                    {/* Every update sits in the same spot, so the card fits the longest and never changes size */}
+                    <ul className="tw-relative tw-grid tw-flex-1 tw-grid-cols-1">
+                        {items.map((item, index) => (
+                            <li
+                                key={`${item.date}-${item.text}`}
+                                aria-hidden={index !== current}
+                                className={clsx(
+                                    'tw-flex tw-min-w-0 tw-flex-col tw-transition-opacity [grid-area:1/1]',
+                                    // The new one waits for the old one to be gone, so their text never overlaps
+                                    index === current
+                                        ? 'tw-delay-200 tw-duration-300 tw-ease-out'
+                                        : 'tw-pointer-events-none tw-opacity-0 tw-duration-200 tw-ease-in'
+                                )}
+                            >
+                                <ItemContent item={item} />
+                            </li>
+                        ))}
+                    </ul>
+
+                    {/* Down to What We're Working On. It stays put while the content fades */}
+                    <JumpButton href="#all-activity" className="tw-mt-4 tw-self-end">
+                        See all activity
+                    </JumpButton>
+                </div>
+            </div>
+
+            {count > 1 && <Pager count={count} current={current} onStep={step} onPick={setCurrent} />}
+        </>
+    )
+}
+
+/** Parked: a row of cards that slides, one per kind of work */
+function SlidingCards({ items }: { items: AiWorkItem[] }) {
     const groups = groupByKind(items)
     const count = groups.length
     const isLooping = count > 1
@@ -207,71 +355,24 @@ export default function ActivityLog({ items, month }: { items: AiWorkItem[]; mon
         }, 120)
     }
 
-    const arrow = (label: string, icon: string, direction: 1 | -1) => (
-        <button
-            type="button"
-            aria-label={label}
-            onClick={() => goTo((from) => from + direction)}
-            className="tw-flex tw-h-9 tw-w-9 tw-items-center tw-justify-center tw-rounded-full tw-text-sm tw-text-slate-600 dark:tw-text-white hover:tw-bg-slate-200 dark:hover:tw-bg-slate-600"
-        >
-            <i className={clsx('fa-solid', icon)}></i>
-        </button>
-    )
-
     return (
-        <section data-activity-log className="tw-mx-auto tw-w-full tw-min-w-0 tw-max-w-[360px] md:tw-max-w-[320px] lg:tw-max-w-[360px]">
-            {/* Same style as the "Your AI Report" line beside it, with a short month ("Dec 2026") */}
-            <h3 className="tw-mb-4 tw-text-sm tw-font-semibold tw-uppercase tw-tracking-wide tw-text-cyan-700 dark:tw-text-cyan-300">
-                Your Content Updates • {month.replace(/^(\w{3})\w*/, '$1')}
-            </h3>
-
+        <>
             {/* All cards share one row, so they're all as tall as the longest and nothing jumps.
-                The row clips what's outside it, so its padding (undone by the margins) leaves room for the cards' shadows.
-                The invisible "before" behind each card makes it at least 3:4, and lets a long list make it taller (aspect-ratio wouldn't) */}
+                The row clips what's outside it, so its padding (undone by the margins) leaves room for the cards' shadows */}
             <ul
                 ref={listRef}
                 onScroll={onScroll}
                 className="tw-relative -tw-mx-6 -tw-mb-10 tw-flex tw-snap-x tw-snap-mandatory tw-scroll-px-6 tw-gap-12 tw-overflow-x-auto tw-px-6 tw-pb-10 tw-scroll-smooth motion-reduce:tw-scroll-auto [scrollbar-width:none] [&::-webkit-scrollbar]:tw-hidden"
             >
                 {slides.map(({ kind, steps }, slide) => (
-                    <li
-                        key={slide}
-                        aria-hidden={isLooping && slide !== current + 1}
-                        className="tw-grid tw-w-full tw-shrink-0 tw-snap-start tw-grid-cols-1 before:tw-pb-[133.333%] before:tw-content-[''] before:[grid-area:1/1]"
-                    >
+                    <li key={slide} aria-hidden={isLooping && slide !== current + 1} className={clsx(AT_LEAST_3_4, 'tw-w-full tw-shrink-0 tw-snap-start')}>
                         <KindCard kind={kind} steps={steps} />
                     </li>
                 ))}
             </ul>
 
-            {isLooping && (
-                <div className="tw-relative tw-mx-auto tw-mt-6 tw-flex tw-w-fit tw-items-center tw-gap-2 tw-rounded-full tw-bg-white dark:tw-bg-slate-900 tw-p-1">
-                    {arrow('Previous card', 'fa-chevron-left', -1)}
-                    <div className="tw-flex tw-items-center">
-                        {groups.map(({ kind, steps }, index) => (
-                            <button
-                                key={kind}
-                                type="button"
-                                aria-label={`Card ${index + 1} of ${groups.length}`}
-                                aria-current={index === current || undefined}
-                                onClick={() => goTo(() => index + 1)}
-                                className="tw-px-[3px] tw-py-2"
-                            >
-                                {/* Same dots as the phone tables (SwiperPagination) */}
-                                <span
-                                    className={clsx(
-                                        'tw-block tw-h-2.5 tw-rounded-full tw-transition-all',
-                                        index === current ? 'tw-w-6 tw-bg-slate-500 dark:tw-bg-slate-300' : 'tw-w-2.5 tw-bg-slate-300 dark:tw-bg-slate-600'
-                                    )}
-                                ></span>
-                            </button>
-                        ))}
-                    </div>
-                    {arrow('Next card', 'fa-chevron-right', 1)}
-                </div>
-            )}
+            {isLooping && <Pager count={count} current={current} onStep={(by) => goTo((from) => from + by)} onPick={(index) => goTo(() => index + 1)} />}
 
-            {/* Down to What We're Working On; same style as the jump link beside it */}
             <a
                 href="#all-activity"
                 className="tw-relative tw-mx-auto tw-mt-5 tw-flex tw-w-fit tw-items-center tw-gap-2 tw-font-semibold tw-text-cyan-700 dark:tw-text-cyan-300 hover:tw-underline"
@@ -279,6 +380,19 @@ export default function ActivityLog({ items, month }: { items: AiWorkItem[]; mon
                 See all activity
                 <i className="fa-solid fa-arrow-down"></i>
             </a>
+        </>
+    )
+}
+
+export default function ActivityLog({ items, month }: { items: AiWorkItem[]; month: string }) {
+    return (
+        <section data-activity-log className="tw-mx-auto tw-w-full tw-min-w-0 tw-max-w-[360px] md:tw-max-w-[320px] lg:tw-max-w-[360px]">
+            {/* Same style as the "Your AI Report" line beside it, with a short month ("Dec 2026") */}
+            <h3 className="tw-mb-4 tw-text-sm tw-font-semibold tw-uppercase tw-tracking-wide tw-text-cyan-700 dark:tw-text-cyan-300">
+                Your Content Updates • {month.replace(/^(\w{3})\w*/, '$1')}
+            </h3>
+
+            {showGrouped() ? <SlidingCards items={items} /> : <FadingCard items={items} />}
         </section>
     )
 }
