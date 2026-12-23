@@ -1,0 +1,48 @@
+---
+// Prototype: editable table of the report's colors. Starting values are read from the Tailwind config and global.css
+import defaultColors from 'tailwindcss/colors'
+import tailwindConfig from '../../tailwind.config.mjs'
+import globalCss from '@/styles/global.css?raw'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import ColorTable, { type ColorGroup } from '@/ui/Colors/ColorTable'
+
+type Shades = Record<string, string>
+
+const toHex = (channels: string) =>
+    '#' +
+    channels
+        .trim()
+        .split(/\s+/)
+        .map((channel) => Number(channel).toString(16).padStart(2, '0'))
+        .join('')
+        .toUpperCase()
+
+// The slates are the only colors with a separate dark mode value
+const darkBlock = globalCss.split(":root:not([data-cards='current']) {")[1]?.split('}')[0] ?? ''
+const darkSlate = Object.fromEntries(
+    [...darkBlock.matchAll(/--slate-(\d+):\s*([\d ]+);/g)].map(([, shade, channels]) => [shade, toHex(channels)])
+)
+
+const toGroup = (name: string, description: string, shades: Shades, dark: Shades = {}): ColorGroup => ({
+    name,
+    description,
+    colors: Object.entries(shades).map(([shade, hex]) => ({
+        id: `${name}-${shade}`,
+        light: hex.toUpperCase(),
+        dark: dark[shade] ?? null,
+    })),
+})
+
+const { cyan, orange, primary } = tailwindConfig.theme?.extend?.colors as unknown as Record<string, Shades>
+
+const groups = [
+    toGroup('cyan', 'Main brand color: buttons, links, highlights', cyan),
+    toGroup('orange', 'Accent color', orange),
+    toGroup('slate', 'Text, borders and cards. Also available as “base”', defaultColors.slate, darkSlate),
+    toGroup('primary', 'Tailwind’s stock cyan, not the brand cyan above', primary),
+]
+---
+
+<BaseLayout pageTitle="Colors">
+    <ColorTable client:only="react" groups={groups} />
+</BaseLayout>
