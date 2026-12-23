@@ -75,7 +75,7 @@ export default function DateRangeDesktop({ periods, inHeader = false, onDark = f
                 label="Select Dates"
                 isOpen={isPopoverVisible}
                 buttonClassName={clsx(
-                    !inHeader && 'tw-bg-white dark:tw-bg-slate-900 active:!tw-bg-slate-700 active:!tw-border-slate-700 active:!tw-text-white',
+                    !inHeader && !onDark && 'tw-bg-white dark:tw-bg-slate-900 active:!tw-bg-slate-700 active:!tw-border-slate-700 active:!tw-text-white',
                     onDark && onDarkColors.idle
                 )}
                 onOpen={openPopover}
