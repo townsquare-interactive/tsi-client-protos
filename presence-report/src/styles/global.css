@@ -93,6 +93,18 @@
     }
 }
 
+/* Prototype: a touch of tracking on body copy. SF Pro sets tight by default, which reads dense in the
+   report's paragraphs and list rows. Display headings keep the font's own spacing — large type wants it
+   tight. An explicit `tw-tracking-*` utility outranks both. (per David 2026-12-23) */
+body {
+    letter-spacing: 0.015em;
+}
+
+h1,
+h2 {
+    letter-spacing: normal;
+}
+
 /* Prototype: the clouds (and dark mode's stars) are mirrored copies, so the intro text on the left sits on the plainer side.
    They also sit 40px higher.
    For the original, drop "-flipped" and "-40px" from the two lines below */

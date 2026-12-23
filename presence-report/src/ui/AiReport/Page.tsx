@@ -369,7 +369,7 @@ function Overview({ report, version }: { report: AiReport; version: PageVersion 
 
                 <div
                     className={clsx(
-                        'tw-mt-8 tw-space-y-6 tw-text-lg tw-font-light tw-leading-[1.8] tw-text-slate-600 dark:tw-text-slate-300',
+                        'tw-mt-8 tw-space-y-6 tw-text-lg tw-font-light tw-leading-[1.8] tw-tracking-wide tw-text-slate-600 dark:tw-text-slate-300',
                         hasActivity ? 'lg:tw-text-xl' : 'md:tw-text-xl'
                     )}
                 >
@@ -462,7 +462,7 @@ function AnswerBox({
                             What it said about you
                         </p>
                         {answer.said ? (
-                            <blockquote className="tw-font-light tw-leading-[1.8] tw-text-slate-600 dark:tw-text-slate-300">“{answer.said}”</blockquote>
+                            <blockquote className="tw-font-light tw-leading-[1.8] tw-tracking-wide tw-text-slate-600 dark:tw-text-slate-300">“{answer.said}”</blockquote>
                         ) : (
                             // Each row is one line of the quote's text (1.8 line height), with the bar centered where the words would be
                             <div aria-hidden>
